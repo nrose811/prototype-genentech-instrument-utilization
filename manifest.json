@@ -1,0 +1,66 @@
+{
+  "name": "Instrument Counting",
+  "description": "",
+  "namespace": "common",
+  "slug": "instrument-counting",
+  "version": "v0.1.0",
+  "icon": "images/icon.png",
+  "type": "connector",
+  "labels": [
+    {
+      "name": "subtype",
+      "value": "data-app"
+    },
+    {
+      "name": "DATA_APP_CONFIG_websocketPath",
+      "value": "/_stcore/stream"
+    }
+  ],
+  "minSpecs": {
+    "cpu": 512,
+    "memory": 1024,
+    "storage": true
+  },
+  "errors": [
+    {
+      "code": "100",
+      "message": "Unhandled error occurred"
+    }
+  ],
+  "ui": {
+    "components": [
+      {
+        "type": "generated",
+        "trigger": "configuration",
+        "config": [
+          {
+            "slug": "username",
+            "name": "Username",
+            "description": "Username demo",
+            "type": "string",
+            "required": true,
+            "display": {
+              "type": "input"
+            }
+          },
+          {
+            "slug": "password",
+            "name": "Password",
+            "description": "Password demo",
+            "type": "secret",
+            "required": true
+          },
+          {
+            "slug": "pollingInterval",
+            "name": "Polling Interval",
+            "description": "Polling interval (in seconds)",
+            "type": "number",
+            "required": true,
+            "default": 300
+          }
+        ]
+      }
+    ]
+  },
+  "catalog_keys": ["any"]
+}

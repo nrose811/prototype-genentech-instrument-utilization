@@ -1,0 +1,35 @@
+name: Publish Tag
+on:
+  push:
+    tags:
+      - v*
+
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to Deploy'
+        required: true
+      ref:
+        description: 'Git Reference (provide if tag does not exist)'
+        required: false
+  repository_dispatch:
+    types: [publish_tag]
+
+jobs:
+  publish:
+    uses: tetrascience/ts-data-insights-ci-cd-common/.github/workflows/publish_tag.yml@main
+    with:
+      python-version: 3.11
+
+    secrets:
+      TEST_AWS_ACCESS_KEY_ID: '${{ secrets.ARTIFACT_BUILD_DEV_AWS_ACCESS_KEY_ID }}'
+      TEST_AWS_SECRET_ACCESS_KEY: '${{ secrets.ARTIFACT_BUILD_DEV_AWS_SECRET_ACCESS_KEY }}'
+      PROD_AWS_ACCESS_KEY_ID: '${{ secrets.ARTIFACT_BUILD_AWS_ACCESS_KEY_ID }}'
+      PROD_AWS_SECRET_ACCESS_KEY: '${{ secrets.ARTIFACT_BUILD_AWS_SECRET_ACCESS_KEY }}'
+      JFROG_ARTIFACTORY_URL: '${{ secrets.JFROG_ARTIFACTORY_PYPI_VIRTUAL_URL }}'
+      JFROG_ARTIFACTORY_USER: '${{ secrets.JFROG_ARTIFACTORY_READ_PYPI_USER }}'
+      JFROG_ARTIFACTORY_PASSWORD: '${{ secrets.JFROG_ARTIFACTORY_READ_PYPI_PASSWORD }}'
+      JFROG_ARTIFACTORY_NPM_VIRTUAL_URL: '${{ secrets.JFROG_ARTIFACTORY_NPM_VIRTUAL_URL }}'
+      JFROG_ARTIFACTORY_READ_NPM_AUTH: '${{ secrets.JFROG_ARTIFACTORY_READ_NPM_AUTH }}'
+      TETRALAB_API_URL: '${{ secrets.TETRALAB_API_URL }}'
+      TETRALAB_API_KEY: '${{ secrets.TETRALAB_API_KEY }}'

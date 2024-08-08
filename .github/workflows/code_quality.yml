@@ -1,0 +1,16 @@
+name: Code Quality
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+jobs:
+  reusable_workflow:
+    uses: tetrascience/ts-data-insights-ci-cd-common/.github/workflows/python_code_quality.yml@main
+    with:
+      python-version: 3.11
+
+    secrets:
+      JFROG_ARTIFACTORY_URL: '${{ secrets.JFROG_ARTIFACTORY_PYPI_VIRTUAL_URL }}'
+      JFROG_ARTIFACTORY_USER: '${{ secrets.JFROG_ARTIFACTORY_READ_PYPI_USER }}'
+      JFROG_ARTIFACTORY_PASSWORD: '${{ secrets.JFROG_ARTIFACTORY_READ_PYPI_PASSWORD }}'

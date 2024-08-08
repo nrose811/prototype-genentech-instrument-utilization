@@ -1,0 +1,79 @@
+[tool.poetry]
+name = "ts-data-app-instrument-counting"
+version = "0.1.0"
+description = "A Streamlit data app"
+authors = ["TetraScience"]
+
+[[tool.poetry.source]]
+name = "ts_pypi_virtual"
+url = "https://tetrascience.jfrog.io/artifactory/api/pypi/ts-pypi-virtual/simple"
+priority = "primary"
+
+[tool.poetry.dependencies]
+python = "~3.11"
+streamlit = "^1.35.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=6.0"
+pytest-cov = ">=3.0"
+watchdog = "^4.0.1"
+poethepoet = "^0.26.1"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poe.tasks]
+_check_env_file_exists.shell = "test -f .env || echo 'Warning: No .env file found. Some tasks may not work as expected.'"
+
+[tool.poe.tasks.test]
+help = "Run pytest"
+cmd = "pytest"
+
+[tool.poe.tasks.start]
+help = "Start the streamlit app"
+cmd = "streamlit run app.py"
+
+[tool.poe.tasks.docker-build]
+help = "Build the docker image. Requires environment variables from .env file (or environment)"
+shell = """
+  docker build . -t ts-data-app-instrument-counting \
+  --build-arg DEPLOYMENT_ENVIRONMENT=local \
+  --build-arg TS_PYPI_VIRTUAL_USER=$TS_PYPI_VIRTUAL_USER \
+  --secret id=TS_PYPI_VIRTUAL_TOKEN,env=TS_PYPI_VIRTUAL_TOKEN \
+  --build-arg TS_NPM_VIRTUAL_REGISTRY=$TS_NPM_VIRTUAL_REGISTRY \
+  --secret id=TS_NPM_VIRTUAL_AUTH,env=TS_NPM_VIRTUAL_AUTH
+  """
+deps = ["_check_env_file_exists"]
+envfile = ".env"
+
+[tool.poe.tasks.docker-start]
+help = "Start the streamlit app in a docker container"
+cmd = "docker run --rm -p 0.0.0.0:${port}:80 ts-data-app-instrument-counting"
+
+  [tool.poe.tasks.docker-start.args.port]
+  options = ["-p", "--port"]
+  help = "The port on which to expose the data app"
+  default = "8000"
+
+[tool.isort]
+profile = "black"
+
+[tool.black]
+line-length = 88
+target-version = ['py311']
+include = '\.pyi?$'
+extend-exclude = ".*snapshots.*|.venv/"
+
+[tool.pytest.ini_options]
+addopts = "-vv --cov"
+testpaths = [
+    "__tests__",
+]
+
+[tool.coverage.run]
+branch = true
+source = [
+    "ts_data_app_instrument_counting"
+]
+omit = ["*/snapshots/*", "__tests__/*"]

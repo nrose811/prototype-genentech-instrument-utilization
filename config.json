@@ -1,0 +1,13 @@
+{
+  "language": "python",
+  "sdkVersion": "v2",
+  "secureMode": true,
+  "runtime": "python3.11",
+  "functions": [
+    {
+      "slug": "instrument-counting",
+      "function": "main.main",
+      "allowedIds": []
+    }
+  ]
+}

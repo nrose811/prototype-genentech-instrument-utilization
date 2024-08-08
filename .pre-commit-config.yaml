@@ -1,0 +1,44 @@
+exclude: poetry\.lock|Pipfile\.lock|example-(input|output)|supporting-files|snapshots|README(-internal)?\.md|\.venv|__pycache__|\.pytest_cache|mappings|cassettes*
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/psf/black
+    rev: '24.4.2'
+    hooks:
+      - id: black
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v2.7.1
+    hooks:
+      - id: prettier
+
+  - repo: https://github.com/PyCQA/autoflake
+    rev: v2.3.1
+    hooks:
+      - id: autoflake
+        args:
+          - --in-place
+          - --remove-all-unused-imports
+          - --ignore-init-module-imports
+
+  - repo: https://github.com/PyCQA/isort
+    rev: '5.13.2'
+    hooks:
+      - id: isort
+        args:
+          - --profile=black
+          - --line-length=88
+
+  - repo: https://github.com/pycqa/pylint
+    rev: v3.2.3
+    hooks:
+      - id: pylint
+        # Fail only in the direst of circumstances
+        args: [--fail-under=0]
+        # always print output even when it passes
+        verbose: true

@@ -1,0 +1,17 @@
+[server]
+headless = true
+fileWatcherType = "none"
+port = 8501
+enableCORS = false
+enableXsrfProtection = false
+
+[browser]
+serverAddress = "localhost"
+gatherUsageStats = false
+
+[theme]
+base="light"
+primaryColor="#05263E"
+backgroundColor="#ffffff"
+secondaryBackgroundColor="#fafafa"
+font="sans serif"
