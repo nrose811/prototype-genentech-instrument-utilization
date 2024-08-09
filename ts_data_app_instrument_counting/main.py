@@ -1,10 +1,10 @@
-import copy
-from datetime import date, datetime, timedelta
+from datetime import datetime
 from importlib.resources import files
 
 import altair as alt
 import pandas as pd
 import streamlit as st
+from utils import fill_empty_dates, in_parameters
 
 
 def main():
@@ -17,10 +17,9 @@ def main():
     css_file_path = files("ts_data_app_instrument_counting").joinpath("style.css")
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
+    temp_data_path = files("3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
     if "data" not in st.session_state:
-        st.session_state["data"] = pd.read_csv(
-            "3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
-        )
+        st.session_state["data"] = pd.read_csv(temp_data_path)
 
     with st.sidebar:
         st.date_input(
@@ -57,10 +56,9 @@ def val_changed():
                 if date not in date_data:
                     date_data[date] = 0
                 date_data[date] += 1
-        date_data_with_empty = copy.deepcopy(date_data)
-        fill_empty_dates(min_date, max_date, date_data_with_empty)
+        fill_empty_dates(min_date, max_date, date_data)
         date_data_val = pd.DataFrame(
-            date_data_with_empty.items(), columns=["Dates", "Number of Files Uploaded"]
+            date_data.items(), columns=["Dates", "Number of Files Uploaded"]
         )
         build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range)
         print(data_in_target_range)
@@ -113,33 +111,3 @@ def build_and_display_chart_and_text_info(data, date_data_val, data_in_target_ra
     ):
         st.text(f"Total Number of Unique Instruments Uploading: {instrument_count}")
     st.text(f"Number of Files Uploaded in Selected Time Period: {file_count}")
-
-
-def in_parameters(min_date: date, max_date: date, date: date, entry_data: dict) -> bool:
-    in_date_range = False
-    tetra_unique_id = st.session_state.get("tetra_unique_id")
-    tetra_instrument_model = st.session_state.get("tetra_instrument_model")
-    tetra_instrument_name = st.session_state.get("tetra_instrument_name")
-    if min_date <= date and date <= max_date:
-        in_date_range = True
-    if not tetra_unique_id or entry_data["tetra_unique_id"] == tetra_unique_id:
-        id_match = True
-    if (
-        not tetra_instrument_model
-        or entry_data["tetra_instrument_model"] == tetra_instrument_model
-    ):
-        model_match = True
-    if (
-        not tetra_instrument_name
-        or entry_data["tetra_instrument_name"] == tetra_unique_id
-    ):
-        name_match = True
-    return in_date_range and id_match and model_match and name_match
-
-
-def fill_empty_dates(min_date: date, max_date: date, date_data: dict):
-    if len(date_data) > 0:
-        while min_date <= max_date:
-            if min_date not in date_data:
-                date_data[min_date] = 0
-            min_date += timedelta(1)
