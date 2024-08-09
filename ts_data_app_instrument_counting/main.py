@@ -19,7 +19,7 @@ def main():
     st.html(f"<style>{css_content}/style>")
     if "data" not in st.session_state:
         st.session_state["data"] = pd.read_csv(
-            "__tests__\\data\\3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
+            "3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
         )
 
     with st.sidebar:
