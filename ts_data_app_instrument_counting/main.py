@@ -4,7 +4,29 @@ from importlib.resources import files
 import altair as alt
 import pandas as pd
 import streamlit as st
-from utils import fill_empty_dates, in_parameters
+
+from ts_data_app_instrument_counting.input_data import query_athena
+from ts_data_app_instrument_counting.utils import fill_empty_dates, in_parameters
+
+sql_query = """
+WITH attribute_data_v1 AS
+(
+    SELECT file_id, key
+    FROM file_attribute_v1
+)
+SELECT
+    file_attribute_v1.file_id,
+    MAX(CASE WHEN key = 'tetra_unique_id' THEN "value" ELSE NULL END) as tetra_unique_id ,
+    MAX(CASE WHEN key = 'tetra_instrument_model' THEN "value" ELSE NULL END) as  tetra_instrument_model,
+    MAX(CASE WHEN key = 'tetra_instrument_name' THEN "value" ELSE NULL END) as  tetra_instrument_name,
+    MAX(created_at) AS file_created_at,
+    CURRENT_TIMESTAMP AS record_created_at
+FROM file_attribute_v1
+INNER JOIN file_info_v1
+ON file_attribute_v1.file_id = file_info_v1.file_id
+WHERE "type" = 'label' AND ("key" = 'tetra_unique_id' OR "key" = 'tetra_instrument_model' OR "key" = 'tetra_instrument_name')
+GROUP BY file_attribute_v1.file_id
+"""
 
 
 def main():
@@ -17,14 +39,14 @@ def main():
     css_file_path = files("ts_data_app_instrument_counting").joinpath("style.css")
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
-    temp_data_path = files("3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
     if "data" not in st.session_state:
-        st.session_state["data"] = pd.read_csv(temp_data_path)
+        # st.session_state["data"] = pd.read_csv(
+        #     "3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
+        # )
+        query_athena(sql_query)
 
     with st.sidebar:
-        st.date_input(
-            label="Select Date Range", value=(), on_change=val_changed, key="date"
-        )
+        st.date_input(label="Date Range", value=(), on_change=val_changed, key="date")
         st.text_input(
             label="tetra_unique_id", on_change=val_changed, key="tetra_unique_id"
         )
@@ -38,6 +60,7 @@ def main():
             on_change=val_changed,
             key="tetra_instrument_name",
         )
+        st.toggle(label="View By Month", on_change=val_changed, key="bymonth")
 
 
 def val_changed():
@@ -58,10 +81,9 @@ def val_changed():
                 date_data[date] += 1
         fill_empty_dates(min_date, max_date, date_data)
         date_data_val = pd.DataFrame(
-            date_data.items(), columns=["Dates", "Number of Files Uploaded"]
+            date_data.items(), columns=["Date", "Number of Files Uploaded"]
         )
         build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range)
-        print(data_in_target_range)
 
 
 def build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range):
@@ -70,25 +92,64 @@ def build_and_display_chart_and_text_info(data, date_data_val, data_in_target_ra
         if len(date_data_val.get("Number of Files Uploaded")) == 0
         else max(date_data_val.get("Number of Files Uploaded"))
     )
-    altair_chart = (
-        alt.Chart(date_data_val)
-        .mark_line(interpolate="monotone")
-        .encode(
-            alt.X(
-                "Dates",
-            ),
-            alt.Y(
-                "Number of Files Uploaded",
-                axis=(
-                    (alt.Axis(tickCount=maximum_num_files))
-                    if maximum_num_files <= 10
-                    else None
-                    # There is currently a bug in altair that breaks the "tickMinStep" parameter
-                    # If that bug is ever fixed, replace this logic with tickMinStep = 1
-                ),
-            ),
+    if st.session_state.get("bymonth"):
+        months = {}
+        for date in date_data_val.iterrows():
+            date_key = date[1].get("Date")
+            date_val = date[1].get("Number of Files Uploaded")
+            month_year = f"{date_key.year}/{date_key.month}"
+            if month_year not in months:
+                months[month_year] = 0
+            months[month_year] += date_val
+
+        months_val = pd.DataFrame(
+            months.items(), columns=["Month", "Number of Files Uploaded"]
         )
-    )
+        maximum_num_files = (
+            0
+            if len(months_val.get("Number of Files Uploaded")) == 0
+            else max(months_val.get("Number of Files Uploaded"))
+        )
+
+        altair_chart = (
+            alt.Chart(months_val)
+            .mark_bar()
+            .encode(
+                alt.X(
+                    "Month",
+                ),
+                alt.Y(
+                    "Number of Files Uploaded",
+                    axis=(
+                        (alt.Axis(tickCount=maximum_num_files))
+                        if maximum_num_files <= 10
+                        else None
+                        # There is currently a bug in altair that breaks the "tickMinStep" parameter
+                        # If that bug is ever fixed, replace this logic with tickMinStep = 1
+                    ),
+                ),
+            )
+        )
+    else:
+        altair_chart = (
+            alt.Chart(date_data_val)
+            .mark_line(interpolate="monotone")
+            .encode(
+                alt.X(
+                    "Date",
+                ),
+                alt.Y(
+                    "Number of Files Uploaded",
+                    axis=(
+                        (alt.Axis(tickCount=maximum_num_files))
+                        if maximum_num_files <= 10
+                        else None
+                        # There is currently a bug in altair that breaks the "tickMinStep" parameter
+                        # If that bug is ever fixed, replace this logic with tickMinStep = 1
+                    ),
+                ),
+            )
+        )
     file_count = sum(date_data_val.get("Number of Files Uploaded"))
     dataframe_in_target_range = pd.DataFrame(
         data_in_target_range, columns=data.columns.values.tolist()
