@@ -1,6 +1,7 @@
 import os
 
 import pandas as pd
+import pyathena
 import streamlit as st
 from pyathena.arrow.cursor import ArrowCursor
 from pyathena.connection import Connection
