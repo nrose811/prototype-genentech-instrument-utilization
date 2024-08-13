@@ -8,26 +8,6 @@ import streamlit as st
 from ts_data_app_instrument_counting.input_data import query_athena
 from ts_data_app_instrument_counting.utils import fill_empty_dates, in_parameters
 
-sql_query = """
-WITH attribute_data_v1 AS
-(
-    SELECT file_id, key
-    FROM file_attribute_v1
-)
-SELECT
-    file_attribute_v1.file_id,
-    MAX(CASE WHEN key = 'tetra_unique_id' THEN "value" ELSE NULL END) as tetra_unique_id ,
-    MAX(CASE WHEN key = 'tetra_instrument_model' THEN "value" ELSE NULL END) as  tetra_instrument_model,
-    MAX(CASE WHEN key = 'tetra_instrument_name' THEN "value" ELSE NULL END) as  tetra_instrument_name,
-    MAX(created_at) AS file_created_at,
-    CURRENT_TIMESTAMP AS record_created_at
-FROM file_attribute_v1
-INNER JOIN file_info_v1
-ON file_attribute_v1.file_id = file_info_v1.file_id
-WHERE "type" = 'label' AND ("key" = 'tetra_unique_id' OR "key" = 'tetra_instrument_model' OR "key" = 'tetra_instrument_name')
-GROUP BY file_attribute_v1.file_id
-"""
-
 
 def main():
     """The main function of the streamlit app."""
@@ -43,6 +23,9 @@ def main():
         # st.session_state["data"] = pd.read_csv(
         #     "3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
         # )
+        sql_query = (
+            files("ts_data_app_instrument_counting").joinpath("query.sql").read_text()
+        )
         query_athena(sql_query)
 
     with st.sidebar:
