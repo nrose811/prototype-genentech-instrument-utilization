@@ -26,7 +26,7 @@ def main():
         sql_query = (
             files("ts_data_app_instrument_counting").joinpath("query.sql").read_text()
         )
-        query_athena(sql_query)
+        st.session_state["data"] = query_athena(sql_query)
 
     with st.sidebar:
         st.date_input(label="Date Range", value=(), on_change=val_changed, key="date")
@@ -49,7 +49,7 @@ def main():
 def val_changed():
     data = st.session_state.get("data")
     date_val = st.session_state.get("date")
-    if len(date_val) == 2 and data:
+    if len(date_val) == 2:
         min_date = date_val[0]
         max_date = date_val[1]
         date_data = {}
