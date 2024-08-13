@@ -56,6 +56,10 @@ def val_changed():
         data_in_target_range = []
         for entry in data.iterrows():
             entry_data = entry[1]
+            raise ValueError(
+                entry_data.get("file_created_at"),
+                type(entry_data.get("file_created_at")),
+            )
             date = datetime.fromisoformat(entry_data.get("file_created_at")).date()
             if in_parameters(min_date, max_date, date, entry_data):
                 data_in_target_range.append(entry_data)
