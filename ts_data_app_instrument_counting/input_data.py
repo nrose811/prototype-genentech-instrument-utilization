@@ -1,8 +1,10 @@
 import os
 
 import pandas as pd
+import polars as pl
 import pyathena
 import streamlit as st
+from polars import DataFrame
 from pyathena.arrow.cursor import ArrowCursor
 from pyathena.connection import Connection
 
@@ -49,6 +51,8 @@ def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
     cursor = con.cursor()
 
     query_result = cursor.execute(query, params)
-    table = query_result.as_arrow().to_pandas()
+    table = pl.from_arrow(query_result.as_arrow())
 
-    return table
+    if isinstance(table, DataFrame):
+        return table.to_pandas()
+    return table.to_frame().to_pandas()
