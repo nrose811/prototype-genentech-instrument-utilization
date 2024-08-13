@@ -49,7 +49,7 @@ def main():
 def val_changed():
     data = st.session_state.get("data")
     date_val = st.session_state.get("date")
-    if len(date_val) == 2:
+    if len(date_val) == 2 and data:
         min_date = date_val[0]
         max_date = date_val[1]
         date_data = {}
