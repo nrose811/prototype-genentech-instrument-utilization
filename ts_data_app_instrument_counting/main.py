@@ -8,7 +8,7 @@ from ts_data_app_instrument_counting.input_data import init_data
 from ts_data_app_instrument_counting.utils import fill_empty_dates, in_parameters
 
 
-def main():
+def main() -> None:
     """The main function of the streamlit app."""
 
     st.set_page_config(layout="wide")
@@ -51,7 +51,7 @@ def main():
         st.toggle(label="View By Month", on_change=val_changed, key="bymonth")
 
 
-def val_changed():
+def val_changed() -> None:
     """Base function that runs whenever a parameter, either date selection or a label, is changed."""
     data = st.session_state.get("data")
     date_val = st.session_state.get("date")
@@ -72,10 +72,19 @@ def val_changed():
         date_data_val = pd.DataFrame(
             date_data.items(), columns=["Date", "Number of Files Uploaded"]
         )
-        build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range)
+        if len(date_data_val) > 0:
+            build_and_display_chart_and_text_info(
+                data, date_data_val, data_in_target_range
+            )
+        elif len(date_data_val) == 0:
+            st.header(
+                "No data found in given range: {min_date}-{max_date} with the selected parameters."
+            )
 
 
-def build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range):
+def build_and_display_chart_and_text_info(
+    data, date_data_val, data_in_target_range
+) -> None:
     """
     Builds and displays both charts and text information.
 
