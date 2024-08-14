@@ -1,4 +1,5 @@
 import os
+from importlib.resources import files
 
 import pandas as pd
 import pyathena
@@ -40,7 +41,7 @@ def get_athena_connection() -> Connection[ArrowCursor]:
 
 
 def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
-    """Query Athena and return the result as a Polars DataFrame."""
+    """Query Athena and return the result as a Pandas DataFrame."""
 
     if len(query) > 262144:
         raise ValueError("Query length exceeds the maximum allowed limit.")
@@ -50,4 +51,15 @@ def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
 
     query_result = cursor.execute(query, params)
     table = query_result.as_arrow().to_pandas()
+
     return table
+
+
+def init_data() -> None:
+    """Query Athena and initialize the returned data into Streamlit"""
+    sql_query = (
+        files("ts_data_app_instrument_counting").joinpath("query.sql").read_text()
+    )
+    data = query_athena(sql_query)
+    data["file_created_at"] = data["file_created_at"].apply(lambda x: x.date())
+    st.session_state["data"] = data

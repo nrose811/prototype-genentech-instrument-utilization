@@ -4,7 +4,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ts_data_app_instrument_counting.input_data import query_athena
+from ts_data_app_instrument_counting.input_data import init_data
 from ts_data_app_instrument_counting.utils import fill_empty_dates, in_parameters
 
 
@@ -19,13 +19,7 @@ def main():
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
     if "data" not in st.session_state:
-        # st.session_state["data"] = pd.read_csv(
-        #     "3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
-        # )
-        sql_query = (
-            files("ts_data_app_instrument_counting").joinpath("query.sql").read_text()
-        )
-        st.session_state["data"] = query_athena(sql_query)
+        init_data()
     data = st.session_state.get("data")
 
     with st.sidebar:
@@ -35,23 +29,30 @@ def main():
             on_change=val_changed,
             key="tetra_unique_id",
             options=data.get("tetra_unique_id"),
+            index=None,
+            placeholder="Select a tetra_unique_id",
         )
         st.selectbox(
             label="tetra_instrument_model",
             on_change=val_changed,
             key="tetra_instrument_model",
             options=data.get("tetra_instrument_model"),
+            index=None,
+            placeholder="Select a tetra_instrument_model",
         )
         st.selectbox(
             label="tetra_instrument_name",
             on_change=val_changed,
             key="tetra_instrument_name",
             options=data.get("tetra_instrument_name"),
+            index=None,
+            placeholder="Select a tetra_instrument_name",
         )
         st.toggle(label="View By Month", on_change=val_changed, key="bymonth")
 
 
 def val_changed():
+    """ "Base function that runs whenever a parameter, either date selection or a label, is changed."""
     data = st.session_state.get("data")
     date_val = st.session_state.get("date")
     if len(date_val) == 2:
@@ -75,6 +76,14 @@ def val_changed():
 
 
 def build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range):
+    """
+    Builds and displays both charts and text information.
+
+    Args:
+        data: pandas.DataFrame containing the queried data from file_info and file_attributes
+        date_data_val: pandas.DataFrame containing the data for the graph
+        data_in_target_range: Array that contains the full selection of input data that was used to construct date_data_val
+    """
     maximum_num_files = (
         0
         if len(date_data_val.get("Number of Files Uploaded")) == 0
