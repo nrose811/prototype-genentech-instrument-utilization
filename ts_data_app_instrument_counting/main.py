@@ -52,7 +52,7 @@ def main():
 
 
 def val_changed():
-    """ "Base function that runs whenever a parameter, either date selection or a label, is changed."""
+    """Base function that runs whenever a parameter, either date selection or a label, is changed."""
     data = st.session_state.get("data")
     date_val = st.session_state.get("date")
     if len(date_val) == 2:
@@ -62,7 +62,7 @@ def val_changed():
         data_in_target_range = []
         for entry in data.iterrows():
             entry_data = entry[1]
-            date = entry_data.get("file_created_at").date()
+            date = entry_data.get("file_created_at")
             if in_parameters(min_date, max_date, date, entry_data):
                 data_in_target_range.append(entry_data)
                 if date not in date_data:

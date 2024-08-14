@@ -13,6 +13,12 @@ dummy_data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.cs
 dummy_data["file_created_at"] = dummy_data["file_created_at"].apply(
     lambda x: datetime.fromisoformat(x).date()
 )
+dumy_data_from_query = pd.read_csv(
+    "__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
+)
+dumy_data_from_query["file_created_at"] = dumy_data_from_query["file_created_at"].apply(
+    lambda x: datetime.fromisoformat(x)
+)
 
 
 def test_build_and_display_chart():
@@ -214,8 +220,8 @@ def test_main(mocker):
     st.session_state["bymonth"] = False
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
     mocker.patch(
-        "ts_data_app_instrument_counting.main.query_athena",
-        return_value=dummy_data,
+        "ts_data_app_instrument_counting.input_data.query_athena",
+        return_value=dumy_data_from_query,
     )
     # Act
     main()
