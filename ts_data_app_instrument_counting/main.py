@@ -77,7 +77,7 @@ def val_changed() -> None:
                 data, date_data_val, data_in_target_range
             )
         elif len(date_data_val) == 0:
-            st.subheader(
+            st.text(
                 f"No data found in given range: {str(min_date)}-{str(max_date)} with the selected parameters."
             )
 
@@ -98,7 +98,9 @@ def build_and_display_chart_and_text_info(
         if len(date_data_val.get("Number of Files Uploaded")) == 0
         else max(date_data_val.get("Number of Files Uploaded"))
     )
+    x_axis = "Date"
     if st.session_state.get("bymonth"):
+        x_axis = "Month"
         months = {}
         for date in date_data_val.iterrows():
             date_key = date[1].get("Date")
@@ -116,46 +118,26 @@ def build_and_display_chart_and_text_info(
             if len(months_val.get("Number of Files Uploaded")) == 0
             else max(months_val.get("Number of Files Uploaded"))
         )
-
-        altair_chart = (
-            alt.Chart(months_val)
-            .mark_bar()
-            .encode(
-                alt.X(
-                    "Month",
+        date_data_val = months_val
+    altair_chart = (
+        alt.Chart(date_data_val)
+        .mark_line(interpolate="monotone")
+        .encode(
+            alt.X(
+                x_axis,
+            ),
+            alt.Y(
+                "Number of Files Uploaded",
+                axis=(
+                    (alt.Axis(tickCount=maximum_num_files))
+                    if maximum_num_files <= 10
+                    else None
+                    # There is currently a bug in altair that breaks the "tickMinStep" parameter
+                    # If that bug is ever fixed, replace this logic with tickMinStep = 1
                 ),
-                alt.Y(
-                    "Number of Files Uploaded",
-                    axis=(
-                        (alt.Axis(tickCount=maximum_num_files))
-                        if maximum_num_files <= 10
-                        else None
-                        # There is currently a bug in altair that breaks the "tickMinStep" parameter
-                        # If that bug is ever fixed, replace this logic with tickMinStep = 1
-                    ),
-                ),
-            )
+            ),
         )
-    else:
-        altair_chart = (
-            alt.Chart(date_data_val)
-            .mark_line(interpolate="monotone")
-            .encode(
-                alt.X(
-                    "Date",
-                ),
-                alt.Y(
-                    "Number of Files Uploaded",
-                    axis=(
-                        (alt.Axis(tickCount=maximum_num_files))
-                        if maximum_num_files <= 10
-                        else None
-                        # There is currently a bug in altair that breaks the "tickMinStep" parameter
-                        # If that bug is ever fixed, replace this logic with tickMinStep = 1
-                    ),
-                ),
-            )
-        )
+    )
     file_count = sum(date_data_val.get("Number of Files Uploaded"))
     dataframe_in_target_range = pd.DataFrame(
         data_in_target_range, columns=data.columns.values.tolist()
