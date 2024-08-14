@@ -26,21 +26,27 @@ def main():
             files("ts_data_app_instrument_counting").joinpath("query.sql").read_text()
         )
         st.session_state["data"] = query_athena(sql_query)
+    data = st.session_state.get("data")
 
     with st.sidebar:
         st.date_input(label="Date Range", value=(), on_change=val_changed, key="date")
-        st.text_input(
-            label="tetra_unique_id", on_change=val_changed, key="tetra_unique_id"
+        st.selectbox(
+            label="tetra_unique_id",
+            on_change=val_changed,
+            key="tetra_unique_id",
+            options=data.get("tetra_unique_id"),
         )
-        st.text_input(
+        st.selectbox(
             label="tetra_instrument_model",
             on_change=val_changed,
             key="tetra_instrument_model",
+            options=data.get("tetra_instrument_model"),
         )
-        st.text_input(
+        st.selectbox(
             label="tetra_instrument_name",
             on_change=val_changed,
             key="tetra_instrument_name",
+            options=data.get("tetra_instrument_name"),
         )
         st.toggle(label="View By Month", on_change=val_changed, key="bymonth")
 

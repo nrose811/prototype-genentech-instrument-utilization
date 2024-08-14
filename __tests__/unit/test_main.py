@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 import pandas as pd
 import streamlit as st
@@ -9,6 +9,11 @@ from ts_data_app_instrument_counting.main import (
     val_changed,
 )
 
+dummy_data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
+dummy_data["file_created_at"] = dummy_data["file_created_at"].apply(
+    lambda x: datetime.fromisoformat(x)
+)
+
 
 def test_build_and_display_chart():
     """Test Build and Display chart"""
@@ -17,7 +22,7 @@ def test_build_and_display_chart():
     st.session_state["tetra_unique_id"] = None
     st.session_state["tetra_instrument_model"] = None
     st.session_state["tetra_instrument_name"] = None
-    data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
+    data = dummy_data
     date_data_val = pd.DataFrame(
         [
             (date(2016, 11, 15), 0),
@@ -53,7 +58,7 @@ def test_build_and_display_chart_all_labels():
     st.session_state["tetra_unique_id"] = "tetra_unique_id"
     st.session_state["tetra_instrument_model"] = "tetra_instrument_model"
     st.session_state["tetra_instrument_name"] = "tetra_instrument_name"
-    data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
+    data = dummy_data
     date_data_val = pd.DataFrame(
         [
             (date(2016, 11, 15), 0),
@@ -90,7 +95,7 @@ def test_build_and_display_chart_by_month():
     st.session_state["tetra_unique_id"] = None
     st.session_state["tetra_instrument_model"] = None
     st.session_state["tetra_instrument_name"] = None
-    data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
+    data = dummy_data
     date_data_val = pd.DataFrame(
         [
             (date(2016, 11, 15), 0),
@@ -126,7 +131,7 @@ def test_build_and_display_chart_no_data():
     st.session_state["tetra_unique_id"] = None
     st.session_state["tetra_instrument_model"] = None
     st.session_state["tetra_instrument_name"] = None
-    data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
+    data = dummy_data
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
     data_in_target_range = []
     # Act
@@ -143,7 +148,7 @@ def test_build_and_display_chart_no_data_by_month():
     st.session_state["tetra_unique_id"] = None
     st.session_state["tetra_instrument_model"] = None
     st.session_state["tetra_instrument_name"] = None
-    data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
+    data = dummy_data
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
     data_in_target_range = []
     # Act
@@ -160,9 +165,7 @@ def test_val_changed():
     st.session_state["tetra_unique_id"] = None
     st.session_state["tetra_instrument_model"] = None
     st.session_state["tetra_instrument_name"] = None
-    st.session_state["data"] = pd.read_csv(
-        "__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
-    )
+    st.session_state["data"] = dummy_data
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
     val_changed()
@@ -178,9 +181,7 @@ def test_val_changed_only_one_date():
     st.session_state["tetra_unique_id"] = None
     st.session_state["tetra_instrument_model"] = None
     st.session_state["tetra_instrument_name"] = None
-    st.session_state["data"] = pd.read_csv(
-        "__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
-    )
+    st.session_state["data"] = dummy_data
     st.session_state["date"] = tuple([date(2024, 6, 23)])
     # Act
     val_changed()
@@ -196,9 +197,7 @@ def test_val_changed_no_values_in_target_range():
     st.session_state["tetra_unique_id"] = None
     st.session_state["tetra_instrument_model"] = None
     st.session_state["tetra_instrument_name"] = None
-    st.session_state["data"] = pd.read_csv(
-        "__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
-    )
+    st.session_state["data"] = dummy_data
     st.session_state["date"] = (date(2022, 6, 23), date(2022, 11, 23))
     # Act
     val_changed()
@@ -207,14 +206,17 @@ def test_val_changed_no_values_in_target_range():
     # No assertion, just testing that no error ocurred.
 
 
-def test_main():
+def test_main(mocker):
     """Test Main"""
     # Arrange
     for key in st.session_state.keys():
         del st.session_state[key]
     st.session_state["bymonth"] = False
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
-
+    mocker.patch(
+        "ts_data_app_instrument_counting.main.query_athena",
+        return_value=dummy_data,
+    )
     # Act
     main()
 
@@ -229,9 +231,7 @@ def test_main_already_has_data():
         del st.session_state[key]
     st.session_state["bymonth"] = False
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
-    st.session_state["data"] = pd.read_csv(
-        "__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
-    )
+    st.session_state["data"] = dummy_data
 
     # Act
     main()
