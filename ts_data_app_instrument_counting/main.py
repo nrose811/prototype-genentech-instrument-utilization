@@ -77,7 +77,7 @@ def val_changed() -> None:
                 data, date_data_val, data_in_target_range
             )
         elif len(date_data_val) == 0:
-            st.header(
+            st.text(
                 f"No data found in given range {str(min_date)}-{str(max_date)} with the selected parameters."
             )
 
