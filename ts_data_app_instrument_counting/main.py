@@ -29,7 +29,7 @@ def main() -> None:
         lambda x: datetime.fromisoformat(x).date()
     )
     demo_data["tetra_instrument_name"] = demo_data["tetra_instrument_name"].apply(
-        lambda x: None if x == "nan" else x
+        lambda x: None if x == "none" else x
     )
     st.session_state["data"] = demo_data
     if "data" not in st.session_state:
