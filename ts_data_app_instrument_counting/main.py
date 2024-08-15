@@ -23,12 +23,13 @@ def main() -> None:
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
     demo_data = pd.read_csv(
-        files("ts_data_app_instrument_counting").joinpath("demo.csv")
+        files("ts_data_app_instrument_counting").joinpath("demo.csv"),
+        keep_default_na=False,
     )
     demo_data["file_created_at"] = demo_data["file_created_at"].apply(
         lambda x: datetime.fromisoformat(x).date()
     )
-    demo_data["tetra_instrument_name"] = demo_data["tetra_instrument_name"].dropna()
+    demo_data["tetra_instrument_name"] = demo_data["tetra_instrument_name"]
     st.session_state["data"] = demo_data
     if "data" not in st.session_state:
         init_data()
