@@ -28,9 +28,7 @@ def main() -> None:
     demo_data["file_created_at"] = demo_data["file_created_at"].apply(
         lambda x: datetime.fromisoformat(x).date()
     )
-    demo_data["tetra_instrument_name"] = demo_data["tetra_instrument_name"].apply(
-        lambda x: None if x == "none" else x
-    )
+    demo_data["tetra_instrument_name"] = demo_data["tetra_instrument_name"].dropna()
     st.session_state["data"] = demo_data
     if "data" not in st.session_state:
         init_data()
