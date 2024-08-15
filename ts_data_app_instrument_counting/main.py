@@ -42,7 +42,7 @@ def main() -> None:
             label="tetra_unique_id",
             on_change=val_changed,
             key="tetra_unique_id",
-            options=data.get("tetra_unique_id"),
+            options=data.get("tetra_unique_id").drop_duplicates(),
             index=None,
             placeholder="Select a tetra_unique_id",
         )
@@ -50,7 +50,7 @@ def main() -> None:
             label="tetra_instrument_model",
             on_change=val_changed,
             key="tetra_instrument_model",
-            options=data.get("tetra_instrument_model"),
+            options=data.get("tetra_instrument_model").drop_duplicates(),
             index=None,
             placeholder="Select a tetra_instrument_model",
         )
@@ -58,7 +58,7 @@ def main() -> None:
             label="tetra_instrument_name",
             on_change=val_changed,
             key="tetra_instrument_name",
-            options=data.get("tetra_instrument_name"),
+            options=data.get("tetra_instrument_name").drop_duplicates(),
             index=None,
             placeholder="Select a tetra_instrument_name",
         )
