@@ -56,7 +56,9 @@ def main() -> None:
             label="tetra_instrument_name",
             on_change=val_changed,
             key="tetra_instrument_name",
-            options=data.get("tetra_instrument_name").drop_duplicates(),
+            options=data.get("tetra_instrument_name").drop_duplicates()[
+                ~data.get("tetra_instrument_name").isnull()
+            ],
             index=None,
             placeholder="Select a tetra_instrument_name",
         )
