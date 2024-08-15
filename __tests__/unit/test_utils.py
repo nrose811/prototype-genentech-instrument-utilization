@@ -209,7 +209,7 @@ DATE_DATA_POINT_IN_USER_SELECTION_INPUT = [
 
 
 @pytest.mark.parametrize(
-    "min_date, max_date, date, entry_data, label_input, expected",
+    "min_date, max_date, date_input, entry_data, label_input, expected",
     DATE_DATA_POINT_IN_USER_SELECTION_INPUT,
 )
 def test_date_data_point_in_user_selection(
