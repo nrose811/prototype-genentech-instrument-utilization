@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 
-def in_parameters(
+def date_data_point_in_user_selection(
     min_date: date, max_date: date, input_date: date, entry_data: pd.Series
 ) -> bool:
     """
@@ -25,21 +25,28 @@ def in_parameters(
         Otherwise, false
     """
     in_date_range, id_match, model_match, name_match = False, False, False, False
-    tetra_unique_id = st.session_state.get("tetra_unique_id")
-    tetra_instrument_model = st.session_state.get("tetra_instrument_model")
-    tetra_instrument_name = st.session_state.get("tetra_instrument_name")
+
+    # grab user input
+    user_input_tetra_unique_id = st.session_state.get("tetra_unique_id")
+    user_input_tetra_instrument_model = st.session_state.get("tetra_instrument_model")
+    user_input_tetra_instrument_name = st.session_state.get("tetra_instrument_name")
+
+    # check if user input exists, if it does check whether the datapoint's value matches
     if min_date <= input_date and input_date <= max_date:
         in_date_range = True
-    if not tetra_unique_id or entry_data["tetra_unique_id"] == tetra_unique_id:
+    if (
+        not user_input_tetra_unique_id
+        or entry_data["tetra_unique_id"] == user_input_tetra_unique_id
+    ):
         id_match = True
     if (
-        not tetra_instrument_model
-        or entry_data["tetra_instrument_model"] == tetra_instrument_model
+        not user_input_tetra_instrument_model
+        or entry_data["tetra_instrument_model"] == user_input_tetra_instrument_model
     ):
         model_match = True
     if (
-        not tetra_instrument_name
-        or entry_data["tetra_instrument_name"] == tetra_instrument_name
+        not user_input_tetra_instrument_name
+        or entry_data["tetra_instrument_name"] == user_input_tetra_instrument_name
     ):
         name_match = True
     return in_date_range and id_match and model_match and name_match

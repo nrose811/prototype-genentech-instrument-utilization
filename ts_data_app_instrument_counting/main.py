@@ -5,7 +5,10 @@ import pandas as pd
 import streamlit as st
 
 from ts_data_app_instrument_counting.input_data import init_data
-from ts_data_app_instrument_counting.utils import fill_empty_dates, in_parameters
+from ts_data_app_instrument_counting.utils import (
+    date_data_point_in_user_selection,
+    fill_empty_dates,
+)
 
 
 def main() -> None:
@@ -63,7 +66,7 @@ def val_changed() -> None:
         for entry in data.iterrows():
             entry_data = entry[1]
             date = entry_data.get("file_created_at")
-            if in_parameters(min_date, max_date, date, entry_data):
+            if date_data_point_in_user_selection(min_date, max_date, date, entry_data):
                 data_in_target_range.append(entry_data)
                 if date not in date_data:
                     date_data[date] = 0
