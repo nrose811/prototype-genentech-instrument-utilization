@@ -21,6 +21,10 @@ def main() -> None:
     css_file_path = files("ts_data_app_instrument_counting").joinpath("style.css")
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
+    demo_data = pd.read_csv(
+        files("ts_data_app_instrument_counting").joinpath("demo.csv")
+    )
+    st.session_state["data"] = demo_data
     if "data" not in st.session_state:
         init_data()
     data = st.session_state.get("data")
