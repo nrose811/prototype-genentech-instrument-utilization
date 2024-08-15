@@ -1,3 +1,4 @@
+from datetime import datetime
 from importlib.resources import files
 
 import altair as alt
@@ -23,6 +24,9 @@ def main() -> None:
     st.html(f"<style>{css_content}/style>")
     demo_data = pd.read_csv(
         files("ts_data_app_instrument_counting").joinpath("demo.csv")
+    )
+    demo_data["file_created_at"] = demo_data["file_created_at"].apply(
+        lambda x: datetime.fromisoformat(x).date()
     )
     st.session_state["data"] = demo_data
     if "data" not in st.session_state:
