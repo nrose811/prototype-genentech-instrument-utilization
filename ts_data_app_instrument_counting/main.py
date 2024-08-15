@@ -58,7 +58,7 @@ def main() -> None:
             key="tetra_instrument_name",
             options=[
                 name
-                for name in data.get("tetra_instrument_name").drop_duplicates().tolist
+                for name in data.get("tetra_instrument_name").drop_duplicates().tolist()
                 if name
             ],
             index=None,
