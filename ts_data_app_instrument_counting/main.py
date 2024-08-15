@@ -28,6 +28,9 @@ def main() -> None:
     demo_data["file_created_at"] = demo_data["file_created_at"].apply(
         lambda x: datetime.fromisoformat(x).date()
     )
+    demo_data["tetra_instrument_name"] = demo_data["tetra_instrument_name"].apply(
+        lambda x: None if x == "nan" else x
+    )
     st.session_state["data"] = demo_data
     if "data" not in st.session_state:
         init_data()
@@ -114,7 +117,8 @@ def build_and_display_chart_and_text_info(
         for date in date_data_val.iterrows():
             date_key = date[1].get("Date")
             date_val = date[1].get("Number of Files Uploaded")
-            month_year = f"{date_key.year}/{date_key.month}"
+            month_with_leading_0 = f"0{date_key.month}"
+            month_year = f"{date_key.year}/{date_key.month if date_key.month >= 10 else month_with_leading_0}"
             if month_year not in months:
                 months[month_year] = 0
             months[month_year] += date_val
