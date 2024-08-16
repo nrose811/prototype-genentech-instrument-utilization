@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from importlib.resources import files
 
 import altair as alt
@@ -91,7 +91,7 @@ def val_changed() -> None:
         )
         if len(date_data_val) > 0:
             build_and_display_chart_and_text_info(
-                data, date_data_val, data_in_target_range
+                data, date_data_val, data_in_target_range, max_date, min_date
             )
         elif len(date_data_val) == 0:
             st.text(
@@ -100,7 +100,7 @@ def val_changed() -> None:
 
 
 def build_and_display_chart_and_text_info(
-    data, date_data_val, data_in_target_range
+    data, date_data_val, data_in_target_range, max_date, min_date
 ) -> None:
     """
     Builds and displays both charts and text information.
@@ -115,6 +115,7 @@ def build_and_display_chart_and_text_info(
         if len(date_data_val.get("Number of Files Uploaded")) == 0
         else max(date_data_val.get("Number of Files Uploaded"))
     )
+    date_range = max_date - min_date
     if st.session_state.get("bymonth"):
         months = {}
         for date in date_data_val.iterrows():
@@ -134,7 +135,6 @@ def build_and_display_chart_and_text_info(
             if len(months_val.get("Number of Files Uploaded")) == 0
             else max(months_val.get("Number of Files Uploaded"))
         )
-
         altair_chart = (
             alt.Chart(months_val)
             .mark_bar()
@@ -161,6 +161,11 @@ def build_and_display_chart_and_text_info(
             .encode(
                 alt.X(
                     "Date",
+                    axis=(
+                        (alt.Axis(tickCount=date_range.days))
+                        if date_range <= timedelta(days=10)
+                        else None
+                    ),
                 ),
                 alt.Y(
                     "Number of Files Uploaded",
