@@ -63,3 +63,4 @@ def init_data() -> None:
     data = query_athena(sql_query)
     data["file_created_at"] = data["file_created_at"].apply(lambda x: x.date())
     st.session_state["data"] = data
+    st.session_state["data_in_label_selection"] = data

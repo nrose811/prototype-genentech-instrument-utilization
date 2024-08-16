@@ -9,7 +9,6 @@ from ts_data_app_instrument_counting.input_data import init_data
 from ts_data_app_instrument_counting.utils import (
     date_data_point_in_user_selection,
     fill_empty_dates,
-    narrow_label_selection_based_on_user_input,
 )
 
 
@@ -35,15 +34,13 @@ def main() -> None:
     if "data" not in st.session_state:
         init_data()
     data = st.session_state.get("data")
-
-    data_in_label_selection = narrow_label_selection_based_on_user_input(data)
     with st.sidebar:
         st.date_input(label="Date Range", value=(), on_change=val_changed, key="date")
         st.selectbox(
             label="tetra_unique_id",
             on_change=val_changed,
             key="tetra_unique_id",
-            options=data_in_label_selection.get("tetra_unique_id").drop_duplicates(),
+            options=data.get("tetra_unique_id").drop_duplicates(),
             index=None,
             placeholder="Select a tetra_unique_id",
         )
@@ -51,9 +48,7 @@ def main() -> None:
             label="tetra_instrument_model",
             on_change=val_changed,
             key="tetra_instrument_model",
-            options=data_in_label_selection.get(
-                "tetra_instrument_model"
-            ).drop_duplicates(),
+            options=data.get("tetra_instrument_model").drop_duplicates(),
             index=None,
             placeholder="Select a tetra_instrument_model",
         )
@@ -63,9 +58,7 @@ def main() -> None:
             key="tetra_instrument_name",
             options=[
                 name
-                for name in data_in_label_selection.get("tetra_instrument_name")
-                .drop_duplicates()
-                .tolist()
+                for name in data.get("tetra_instrument_name").drop_duplicates().tolist()
                 if name
             ],
             index=None,

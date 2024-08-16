@@ -7,7 +7,6 @@ import streamlit as st
 from ts_data_app_instrument_counting.utils import (
     date_data_point_in_user_selection,
     fill_empty_dates,
-    narrow_label_selection_based_on_user_input,
 )
 
 dummy_data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
@@ -240,25 +239,3 @@ def test_date_data_point_in_user_selection(
 
     # Assert
     assert result == expected
-
-
-def test_narrow_label_selection_based_on_user_input():
-    """Test test_narrow_label_selection_based_on_user_input"""
-    st.session_state["tetra_unique_id"] = "10"
-    st.session_state["tetra_instrument_model"] = "ab"
-    st.session_state["tetra_instrument_name"] = "test_machine"
-
-    output = narrow_label_selection_based_on_user_input(dummy_data)
-
-    assert output.equals(dummy_data[1::])
-
-
-def test_narrow_label_selection_based_on_user_input_without_label_values():
-    """Test test_narrow_label_selection_based_on_user_input without any label values"""
-    st.session_state["tetra_unique_id"] = None
-    st.session_state["tetra_instrument_model"] = None
-    st.session_state["tetra_instrument_name"] = None
-
-    output = narrow_label_selection_based_on_user_input(dummy_data)
-
-    assert output.equals(dummy_data)
