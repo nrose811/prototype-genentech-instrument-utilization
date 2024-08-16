@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "ts-data-app-instrument-counting"
 version = "0.1.0"
-description = "A Streamlit data app"
+description = "A data app to visualize the data for the instrument counting project."
 authors = ["TetraScience"]
 
 [[tool.poetry.source]]
