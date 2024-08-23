@@ -20,7 +20,7 @@ def date_data_point_in_user_selection(
     Returns: bool
         True if:
         - The date is within the selected date range
-        - The values for tetra_unique_id, tetra_instrument_model, and tetra_instrument_name are either omitted by the user or
+        - The values for tetra_unique_id, instrument_model, and instrument_name are either omitted by the user or
         match those associated with the input date
         Otherwise, false
     """
@@ -28,8 +28,8 @@ def date_data_point_in_user_selection(
 
     # grab user input
     user_input_tetra_unique_id = st.session_state.get("tetra_unique_id")
-    user_input_tetra_instrument_model = st.session_state.get("tetra_instrument_model")
-    user_input_tetra_instrument_name = st.session_state.get("tetra_instrument_name")
+    user_input_instrument_model = st.session_state.get("instrument_model")
+    user_input_instrument_name = st.session_state.get("instrument_name")
 
     # check if user input exists, if it does check whether the datapoint's value matches
     if min_date <= input_date and input_date <= max_date:
@@ -40,13 +40,13 @@ def date_data_point_in_user_selection(
     ):
         id_match = True
     if (
-        not user_input_tetra_instrument_model
-        or entry_data["tetra_instrument_model"] == user_input_tetra_instrument_model
+        not user_input_instrument_model
+        or entry_data["instrument_model"] == user_input_instrument_model
     ):
         model_match = True
     if (
-        not user_input_tetra_instrument_name
-        or entry_data["tetra_instrument_name"] == user_input_tetra_instrument_name
+        not user_input_instrument_name
+        or entry_data["instrument_name"] == user_input_instrument_name
     ):
         name_match = True
     return in_date_range and id_match and model_match and name_match
@@ -61,28 +61,28 @@ def narrow_label_selection_based_on_user_input(data: pd.DataFrame) -> pd.DataFra
         data: pd.Dataframe, input data from Athena
 
     Returns: pandas.DataFrame, contains values that are in the user's selection of
-    "tetra_unique_id", "tetra_instrument_model", and "tetra_instrument_name".
+    "tetra_unique_id", "instrument_model", and "instrument_name".
     """
     in_selection_data = data
 
     # grab user input
     user_input_tetra_unique_id = st.session_state.get("tetra_unique_id")
-    user_input_tetra_instrument_model = st.session_state.get("tetra_instrument_model")
-    user_input_tetra_instrument_name = st.session_state.get("tetra_instrument_name")
+    user_input_instrument_model = st.session_state.get("instrument_model")
+    user_input_instrument_name = st.session_state.get("instrument_name")
 
     if user_input_tetra_unique_id:
         in_selection_data = in_selection_data[
             in_selection_data["tetra_unique_id"] == user_input_tetra_unique_id
         ]
-    if user_input_tetra_instrument_model:
+    if user_input_instrument_model:
         in_selection_data = in_selection_data[
-            in_selection_data["tetra_instrument_model"]
-            == user_input_tetra_instrument_model
+            in_selection_data["instrument_model"]
+            == user_input_instrument_model
         ]
-    if user_input_tetra_instrument_name:
+    if user_input_instrument_name:
         in_selection_data = in_selection_data[
-            in_selection_data["tetra_instrument_name"]
-            == user_input_tetra_instrument_name
+            in_selection_data["instrument_name"]
+            == user_input_instrument_name
         ]
 
     return in_selection_data

@@ -1,4 +1,4 @@
-"file_id","tetra_unique_id","tetra_instrument_model","tetra_instrument_name","file_created_at","record_created_at"
+"file_id","tetra_unique_id","instrument_model","instrument_name","file_created_at","record_created_at"
 "84934778-4f45-4c79-83a2-2a8b4e485d23","MAL99000002","Mastersizer 3000",,"2024-07-09 20:38:32.000","2024-08-01 21:29:21.910 UTC"
 "f07e6387-f312-4466-897c-761b00a0aaa6","10","ab","test_machine","2024-07-03 18:51:32.000","2024-08-01 21:29:21.910 UTC"
 "f07e6387-f312-4466-897c-761b00a0aaa7","10","ab","test_machine","2024-07-03 18:51:32.000","2024-08-01 21:29:21.910 UTC"

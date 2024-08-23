@@ -15,16 +15,16 @@ SELECT
     ) as tetra_unique_id,
     MAX(
         CASE
-            WHEN key = 'tetra_instrument_model' THEN "value"
+            WHEN key = 'instrument_model' THEN "value"
             ELSE NULL
         END
-    ) as tetra_instrument_model,
+    ) as instrument_model,
     MAX(
         CASE
-            WHEN key = 'tetra_instrument_name' THEN "value"
+            WHEN key = 'instrument_name' THEN "value"
             ELSE NULL
         END
-    ) as tetra_instrument_name,
+    ) as instrument_name,
     MAX(created_at) AS file_created_at,
     CURRENT_TIMESTAMP AS record_created_at
 FROM
@@ -34,8 +34,8 @@ WHERE
     "type" = 'label'
     AND (
         "key" = 'tetra_unique_id'
-        OR "key" = 'tetra_instrument_model'
-        OR "key" = 'tetra_instrument_name'
+        OR "key" = 'instrument_model'
+        OR "key" = 'instrument_name'
     )
 GROUP BY
     file_attribute_v1.file_id

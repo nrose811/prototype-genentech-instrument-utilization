@@ -89,13 +89,13 @@ DATE_DATA_POINT_IN_USER_SELECTION_INPUT = [
         date(2016, 11, 16),
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": None,
+            "instrument_model": "instrument_model",
+            "instrument_name": None,
         },
         {
             "tetra_unique_id": None,
-            "tetra_instrument_model": None,
-            "tetra_instrument_name": None,
+            "instrument_model": None,
+            "instrument_name": None,
         },
         True,
     ),
@@ -105,13 +105,13 @@ DATE_DATA_POINT_IN_USER_SELECTION_INPUT = [
         date(2016, 11, 23),
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": None,
+            "instrument_model": "instrument_model",
+            "instrument_name": None,
         },
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": None,
-            "tetra_instrument_name": None,
+            "instrument_model": None,
+            "instrument_name": None,
         },
         False,
     ),
@@ -121,13 +121,13 @@ DATE_DATA_POINT_IN_USER_SELECTION_INPUT = [
         date(2016, 11, 17),
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": None,
+            "instrument_model": "instrument_model",
+            "instrument_name": None,
         },
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": None,
-            "tetra_instrument_name": None,
+            "instrument_model": None,
+            "instrument_name": None,
         },
         True,
     ),
@@ -137,45 +137,13 @@ DATE_DATA_POINT_IN_USER_SELECTION_INPUT = [
         date(2016, 11, 17),
         {
             "tetra_unique_id": "not_tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": None,
+            "instrument_model": "instrument_model",
+            "instrument_name": None,
         },
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": None,
-            "tetra_instrument_name": None,
-        },
-        False,
-    ),
-    (
-        date(2016, 11, 15),
-        date(2016, 11, 20),
-        date(2016, 11, 17),
-        {
-            "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": None,
-        },
-        {
-            "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": None,
-        },
-        True,
-    ),
-    (
-        date(2016, 11, 15),
-        date(2016, 11, 20),
-        date(2016, 11, 17),
-        {
-            "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "not_tetra_instrument_model",
-            "tetra_instrument_name": None,
-        },
-        {
-            "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": None,
+            "instrument_model": None,
+            "instrument_name": None,
         },
         False,
     ),
@@ -185,13 +153,13 @@ DATE_DATA_POINT_IN_USER_SELECTION_INPUT = [
         date(2016, 11, 17),
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": "tetra_instrument_name",
+            "instrument_model": "instrument_model",
+            "instrument_name": None,
         },
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": "tetra_instrument_name",
+            "instrument_model": "instrument_model",
+            "instrument_name": None,
         },
         True,
     ),
@@ -201,13 +169,45 @@ DATE_DATA_POINT_IN_USER_SELECTION_INPUT = [
         date(2016, 11, 17),
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": "not_tetra_instrument_name",
+            "instrument_model": "not_instrument_model",
+            "instrument_name": None,
         },
         {
             "tetra_unique_id": "tetra_unique_id",
-            "tetra_instrument_model": "tetra_instrument_model",
-            "tetra_instrument_name": "tetra_instrument_name",
+            "instrument_model": "instrument_model",
+            "instrument_name": None,
+        },
+        False,
+    ),
+    (
+        date(2016, 11, 15),
+        date(2016, 11, 20),
+        date(2016, 11, 17),
+        {
+            "tetra_unique_id": "tetra_unique_id",
+            "instrument_model": "instrument_model",
+            "instrument_name": "instrument_name",
+        },
+        {
+            "tetra_unique_id": "tetra_unique_id",
+            "instrument_model": "instrument_model",
+            "instrument_name": "instrument_name",
+        },
+        True,
+    ),
+    (
+        date(2016, 11, 15),
+        date(2016, 11, 20),
+        date(2016, 11, 17),
+        {
+            "tetra_unique_id": "tetra_unique_id",
+            "instrument_model": "instrument_model",
+            "instrument_name": "not_instrument_name",
+        },
+        {
+            "tetra_unique_id": "tetra_unique_id",
+            "instrument_model": "instrument_model",
+            "instrument_name": "instrument_name",
         },
         False,
     ),
@@ -229,8 +229,8 @@ def test_date_data_point_in_user_selection(
     """Test date_data_point_in_user_selection"""
     # Arrange
     st.session_state["tetra_unique_id"] = label_input["tetra_unique_id"]
-    st.session_state["tetra_instrument_model"] = label_input["tetra_instrument_model"]
-    st.session_state["tetra_instrument_name"] = label_input["tetra_instrument_name"]
+    st.session_state["instrument_model"] = label_input["instrument_model"]
+    st.session_state["instrument_name"] = label_input["instrument_name"]
 
     # Act
     result = date_data_point_in_user_selection(
