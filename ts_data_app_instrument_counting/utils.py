@@ -52,6 +52,42 @@ def date_data_point_in_user_selection(
     return in_date_range and id_match and model_match and name_match
 
 
+def narrow_label_selection_based_on_user_input(data: pd.DataFrame) -> pd.DataFrame:
+    """
+    Determines if a certain date value is within the user's selection
+
+
+    Args:
+        data: pd.Dataframe, input data from Athena
+
+    Returns: pandas.DataFrame, contains values that are in the user's selection of
+    "tetra_unique_id", "tetra_instrument_model", and "tetra_instrument_name".
+    """
+    in_selection_data = data
+
+    # grab user input
+    user_input_tetra_unique_id = st.session_state.get("tetra_unique_id")
+    user_input_tetra_instrument_model = st.session_state.get("tetra_instrument_model")
+    user_input_tetra_instrument_name = st.session_state.get("tetra_instrument_name")
+
+    if user_input_tetra_unique_id:
+        in_selection_data = in_selection_data[
+            in_selection_data["tetra_unique_id"] == user_input_tetra_unique_id
+        ]
+    if user_input_tetra_instrument_model:
+        in_selection_data = in_selection_data[
+            in_selection_data["tetra_instrument_model"]
+            == user_input_tetra_instrument_model
+        ]
+    if user_input_tetra_instrument_name:
+        in_selection_data = in_selection_data[
+            in_selection_data["tetra_instrument_name"]
+            == user_input_tetra_instrument_name
+        ]
+
+    return in_selection_data
+
+
 def fill_empty_dates(min_date: date, max_date: date, date_data: dict) -> dict:
     """
     Fills empty dates in the target range

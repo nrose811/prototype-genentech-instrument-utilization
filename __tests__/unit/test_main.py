@@ -50,8 +50,11 @@ def test_build_and_display_chart():
             "record_created_at": "2024-08-01 21:29:21.910 UTC",
         }
     ]
+    min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range)
+    build_and_display_chart_and_text_info(
+        data, date_data_val, data_in_target_range, max_date, min_date
+    )
 
     # Assert
     # No assertion, just testing that no error ocurred.
@@ -86,9 +89,11 @@ def test_build_and_display_chart_all_labels():
             "record_created_at": "2024-08-01 21:29:21.910 UTC",
         }
     ]
-
+    min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range)
+    build_and_display_chart_and_text_info(
+        data, date_data_val, data_in_target_range, max_date, min_date
+    )
 
     # Assert
     # No assertion, just testing that no error ocurred.
@@ -123,8 +128,11 @@ def test_build_and_display_chart_by_month():
             "record_created_at": "2024-08-01 21:29:21.910 UTC",
         }
     ]
+    min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range)
+    build_and_display_chart_and_text_info(
+        data, date_data_val, data_in_target_range, max_date, min_date
+    )
 
     # Assert
     # No assertion, just testing that no error ocurred.
@@ -140,8 +148,11 @@ def test_build_and_display_chart_no_data():
     data = dummy_data
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
     data_in_target_range = []
+    min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range)
+    build_and_display_chart_and_text_info(
+        data, date_data_val, data_in_target_range, max_date, min_date
+    )
 
     # Assert
     # No assertion, just testing that no error ocurred.
@@ -157,8 +168,11 @@ def test_build_and_display_chart_no_data_by_month():
     data = dummy_data
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
     data_in_target_range = []
+    max_date, min_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(data, date_data_val, data_in_target_range)
+    build_and_display_chart_and_text_info(
+        data, date_data_val, data_in_target_range, max_date, min_date
+    )
 
     # Assert
     # No assertion, just testing that no error ocurred.
@@ -239,6 +253,24 @@ def test_main_already_has_data():
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
     st.session_state["data"] = dummy_data
 
+    # Act
+    main()
+
+    # Assert
+    # No assertion, just testing that no error ocurred.
+
+
+def test_main_with_labels():
+    """Test Main when labels have values"""
+    # Arrange
+    for key in st.session_state.keys():
+        del st.session_state[key]
+    st.session_state["bymonth"] = False
+    st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
+    st.session_state["data"] = dummy_data
+    st.session_state["tetra_unique_id"] = "10"
+    st.session_state["tetra_instrument_model"] = "ab"
+    st.session_state["tetra_instrument_name"] = "test_machine"
     # Act
     main()
 

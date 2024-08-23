@@ -1,3 +1,4 @@
+from datetime import timedelta
 from importlib.resources import files
 
 import altair as alt
@@ -24,14 +25,13 @@ def main() -> None:
     if "data" not in st.session_state:
         init_data()
     data = st.session_state.get("data")
-
     with st.sidebar:
         st.date_input(label="Date Range", value=(), on_change=val_changed, key="date")
         st.selectbox(
             label="tetra_unique_id",
             on_change=val_changed,
             key="tetra_unique_id",
-            options=data.get("tetra_unique_id"),
+            options=data.get("tetra_unique_id").drop_duplicates(),
             index=None,
             placeholder="Select a tetra_unique_id",
         )
@@ -39,7 +39,7 @@ def main() -> None:
             label="tetra_instrument_model",
             on_change=val_changed,
             key="tetra_instrument_model",
-            options=data.get("tetra_instrument_model"),
+            options=data.get("tetra_instrument_model").drop_duplicates(),
             index=None,
             placeholder="Select a tetra_instrument_model",
         )
@@ -47,7 +47,11 @@ def main() -> None:
             label="tetra_instrument_name",
             on_change=val_changed,
             key="tetra_instrument_name",
-            options=data.get("tetra_instrument_name"),
+            options=[
+                name
+                for name in data.get("tetra_instrument_name").drop_duplicates().tolist()
+                if name
+            ],
             index=None,
             placeholder="Select a tetra_instrument_name",
         )
@@ -77,7 +81,7 @@ def val_changed() -> None:
         )
         if len(date_data_val) > 0:
             build_and_display_chart_and_text_info(
-                data, date_data_val, data_in_target_range
+                data, date_data_val, data_in_target_range, max_date, min_date
             )
         elif len(date_data_val) == 0:
             st.text(
@@ -86,7 +90,7 @@ def val_changed() -> None:
 
 
 def build_and_display_chart_and_text_info(
-    data, date_data_val, data_in_target_range
+    data, date_data_val, data_in_target_range, max_date, min_date
 ) -> None:
     """
     Builds and displays both charts and text information.
@@ -101,12 +105,14 @@ def build_and_display_chart_and_text_info(
         if len(date_data_val.get("Number of Files Uploaded")) == 0
         else max(date_data_val.get("Number of Files Uploaded"))
     )
+    date_range = max_date - min_date
     if st.session_state.get("bymonth"):
         months = {}
         for date in date_data_val.iterrows():
             date_key = date[1].get("Date")
             date_val = date[1].get("Number of Files Uploaded")
-            month_year = f"{date_key.year}/{date_key.month}"
+            month_with_leading_0 = f"0{date_key.month}"
+            month_year = f"{date_key.year}/{date_key.month if date_key.month >= 10 else month_with_leading_0}"
             if month_year not in months:
                 months[month_year] = 0
             months[month_year] += date_val
@@ -119,7 +125,6 @@ def build_and_display_chart_and_text_info(
             if len(months_val.get("Number of Files Uploaded")) == 0
             else max(months_val.get("Number of Files Uploaded"))
         )
-
         altair_chart = (
             alt.Chart(months_val)
             .mark_bar()
@@ -146,6 +151,11 @@ def build_and_display_chart_and_text_info(
             .encode(
                 alt.X(
                     "Date",
+                    axis=(
+                        (alt.Axis(tickCount=date_range.days))
+                        if date_range <= timedelta(days=10)
+                        else None
+                    ),
                 ),
                 alt.Y(
                     "Number of Files Uploaded",

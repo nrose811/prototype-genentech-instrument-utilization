@@ -1,11 +1,17 @@
-from datetime import date
+from datetime import date, datetime
 
+import pandas as pd
 import pytest
 import streamlit as st
 
 from ts_data_app_instrument_counting.utils import (
     date_data_point_in_user_selection,
     fill_empty_dates,
+)
+
+dummy_data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
+dummy_data["file_created_at"] = dummy_data["file_created_at"].apply(
+    lambda x: datetime.fromisoformat(x).date()
 )
 
 
