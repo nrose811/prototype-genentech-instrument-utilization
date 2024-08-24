@@ -76,13 +76,11 @@ def narrow_label_selection_based_on_user_input(data: pd.DataFrame) -> pd.DataFra
         ]
     if user_input_instrument_model:
         in_selection_data = in_selection_data[
-            in_selection_data["instrument_model"]
-            == user_input_instrument_model
+            in_selection_data["instrument_model"] == user_input_instrument_model
         ]
     if user_input_instrument_name:
         in_selection_data = in_selection_data[
-            in_selection_data["instrument_name"]
-            == user_input_instrument_name
+            in_selection_data["instrument_name"] == user_input_instrument_name
         ]
 
     return in_selection_data
