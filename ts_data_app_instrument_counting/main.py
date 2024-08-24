@@ -36,24 +36,24 @@ def main() -> None:
             placeholder="Select a tetra_unique_id",
         )
         st.selectbox(
-            label="tetra_instrument_model",
+            label="instrument_model",
             on_change=val_changed,
-            key="tetra_instrument_model",
-            options=data.get("tetra_instrument_model").drop_duplicates(),
+            key="instrument_model",
+            options=data.get("instrument_model").drop_duplicates(),
             index=None,
-            placeholder="Select a tetra_instrument_model",
+            placeholder="Select a instrument_model",
         )
         st.selectbox(
-            label="tetra_instrument_name",
+            label="instrument_name",
             on_change=val_changed,
-            key="tetra_instrument_name",
+            key="instrument_name",
             options=[
                 name
-                for name in data.get("tetra_instrument_name").drop_duplicates().tolist()
+                for name in data.get("instrument_name").drop_duplicates().tolist()
                 if name
             ],
             index=None,
-            placeholder="Select a tetra_instrument_name",
+            placeholder="Select a instrument_name",
         )
         st.toggle(label="View By Month", on_change=val_changed, key="bymonth")
 
@@ -177,8 +177,8 @@ def build_and_display_chart_and_text_info(
         dataframe_in_target_range.drop_duplicates(
             subset=[
                 "tetra_unique_id",
-                "tetra_instrument_model",
-                "tetra_instrument_name",
+                "instrument_model",
+                "instrument_name",
             ]
         ).index
     )
@@ -186,8 +186,8 @@ def build_and_display_chart_and_text_info(
         st.altair_chart(altair_chart, use_container_width=True)
     if not (
         st.session_state.get("tetra_unique_id")
-        and st.session_state.get("tetra_instrument_model")
-        and st.session_state.get("tetra_instrument_name")
+        and st.session_state.get("instrument_model")
+        and st.session_state.get("instrument_name")
     ):
         st.text(f"Total Number of Unique Instruments Uploading: {instrument_count}")
     st.text(f"Number of Files Uploaded in Selected Time Period: {file_count}")
