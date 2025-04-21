@@ -1,15 +1,46 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from importlib.resources import files
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
+from ts_data_app_instrument_counting.constants import RECOMMENDED_LABELS
 from ts_data_app_instrument_counting.input_data import init_data
 from ts_data_app_instrument_counting.utils import (
     date_data_point_in_user_selection,
     fill_empty_dates,
 )
+
+SERIAL_NUMBER_LABEL = RECOMMENDED_LABELS.get("instrument_serial_number")
+INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
+INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
+INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
+DEFAULT_PLOT_BY_MONTH = True
+
+
+def get_deduplicated_data_in_a_column(data: pd.DataFrame, col: str):
+    """
+    Returns a deduplicated data frame with the specified label.
+
+    Args:
+        data: pandas.DataFrame containing the queried data from file_info and
+        file_attributes
+        col: The col to filter the data by
+
+    Returns:
+        A deduplicated data frame with the specified label
+    """
+    if col in data.columns:
+        col_data = data.get(col)
+        return (
+            col_data.drop_duplicates()
+            if col_data is not None and not col_data.empty
+            else []
+        )
+    else:
+        print(f"Label '{col}' not found in the data.")
+        return []
 
 
 def main() -> None:
@@ -22,40 +53,58 @@ def main() -> None:
     css_file_path = files("ts_data_app_instrument_counting").joinpath("style.css")
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
+    if "bymonth" not in st.session_state:
+        st.session_state["bymonth"] = DEFAULT_PLOT_BY_MONTH
     if "data" not in st.session_state:
         init_data()
+        st.session_state["date"] = (date.today() - timedelta(days=180), date.today())
+        val_changed()
     data = st.session_state.get("data")
+
     with st.sidebar:
         st.date_input(label="Date Range", value=(), on_change=val_changed, key="date")
         st.selectbox(
-            label="tetra_unique_id",
+            label="Instrument Type",
             on_change=val_changed,
-            key="tetra_unique_id",
-            options=data.get("tetra_unique_id").drop_duplicates(),
+            key=INST_TYPE_LABEL,
+            options=get_deduplicated_data_in_a_column(data, INST_TYPE_LABEL),
             index=None,
-            placeholder="Select a tetra_unique_id",
+            placeholder="Select a instrument type",
         )
         st.selectbox(
-            label="instrument_model",
+            label="Instrument Model",
             on_change=val_changed,
-            key="instrument_model",
-            options=data.get("instrument_model").drop_duplicates(),
+            key=INST_MODEL_LABEL,
+            options=get_deduplicated_data_in_a_column(data, INST_MODEL_LABEL),
             index=None,
-            placeholder="Select a instrument_model",
+            placeholder="Select a instrument model",
         )
         st.selectbox(
-            label="instrument_name",
+            label="Instrument Name",
             on_change=val_changed,
-            key="instrument_name",
+            key=INST_NAME_LABEL,
             options=[
                 name
-                for name in data.get("instrument_name").drop_duplicates().tolist()
+                for name in get_deduplicated_data_in_a_column(data, INST_NAME_LABEL)
                 if name
             ],
             index=None,
-            placeholder="Select a instrument_name",
+            placeholder="Select a instrument name",
         )
-        st.toggle(label="View By Month", on_change=val_changed, key="bymonth")
+        st.selectbox(
+            label="Serial Number",
+            on_change=val_changed,
+            key=SERIAL_NUMBER_LABEL,
+            options=get_deduplicated_data_in_a_column(data, SERIAL_NUMBER_LABEL),
+            index=None,
+            placeholder="Select a instrument serial number",
+        )
+        st.toggle(
+            label="View By Month",
+            value=DEFAULT_PLOT_BY_MONTH,
+            on_change=val_changed,
+            key="bymonth",
+        )
 
 
 def val_changed() -> None:
@@ -151,11 +200,7 @@ def build_and_display_chart_and_text_info(
             .encode(
                 alt.X(
                     "Date",
-                    axis=(
-                        (alt.Axis(tickCount=date_range.days))
-                        if date_range <= timedelta(days=10)
-                        else None
-                    ),
+                    axis=alt.Axis(format="%Y-%m-%d", tickCount=date_range.days),
                 ),
                 alt.Y(
                     "Number of Files Uploaded",
@@ -170,24 +215,29 @@ def build_and_display_chart_and_text_info(
             )
         )
     file_count = sum(date_data_val.get("Number of Files Uploaded"))
+
     dataframe_in_target_range = pd.DataFrame(
         data_in_target_range, columns=data.columns.values.tolist()
     )
     instrument_count = len(
         dataframe_in_target_range.drop_duplicates(
             subset=[
-                "tetra_unique_id",
-                "instrument_model",
-                "instrument_name",
+                SERIAL_NUMBER_LABEL,
+                INST_TYPE_LABEL,
+                INST_MODEL_LABEL,
+                INST_NAME_LABEL,
             ]
         ).index
     )
     if maximum_num_files > 0:
         st.altair_chart(altair_chart, use_container_width=True)
     if not (
-        st.session_state.get("tetra_unique_id")
+        st.session_state.get("instrument_serial_number")
+        and st.session_state.get("instrument_type")
         and st.session_state.get("instrument_model")
         and st.session_state.get("instrument_name")
     ):
-        st.text(f"Total Number of Unique Instruments Uploading: {instrument_count}")
-    st.text(f"Number of Files Uploaded in Selected Time Period: {file_count}")
+        # st.header(f"Total Number of Unique Instruments Uploading: {instrument_count}")
+        st.metric(label="Unique Value Count", value=instrument_count)
+    # st.header(f"Total Number of Files Uploaded in Selected Time Period: {file_count}")
+    st.metric(label="File Count", value=file_count)

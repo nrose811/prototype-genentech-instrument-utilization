@@ -12,12 +12,14 @@ from pyathena.connection import Connection
 S3_BUCKET = os.environ.get(
     "ATHENA_S3_OUTPUT_LOCATION", "ts-platform-dev-athena-results"
 )
-ORG_SLUG_DB_FRIENDLY = os.environ.get("ORG_SLUG", "tetra-data-general").replace(
+ORG_SLUG_DB_FRIENDLY = os.environ.get("ORG_SLUG", "tetra-data-general-2").replace(
     "-", "_"
 )
 S3_OUTPUT_LOCATION = f"s3://{S3_BUCKET}/{ORG_SLUG_DB_FRIENDLY}/"
-ATHENA_REGION = os.environ.get("AWS_REGION", "us-west-2")
+ATHENA_REGION = os.environ.get("AWS_REGION", "us-east-2")
 ATHENA_SCHEMA = ORG_SLUG_DB_FRIENDLY
+
+MAX_QUERY_LENGTH = 262144  # Maximum length of the SQL query string
 
 
 @st.cache_resource
@@ -30,6 +32,9 @@ def get_athena_connection() -> Connection[ArrowCursor]:
     https://peps.python.org/pep-0249/#threadsafety
 
     level 2: Threads may share the module and connections.
+
+    For local connection, make sure you have a valid sso token locally by
+    running `aws sso login` in the terminal.
     """
     return pyathena.connect(
         s3_staging_dir=S3_OUTPUT_LOCATION,
@@ -43,7 +48,7 @@ def get_athena_connection() -> Connection[ArrowCursor]:
 def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
     """Query Athena and return the result as a Pandas DataFrame."""
 
-    if len(query) > 262144:
+    if len(query) > MAX_QUERY_LENGTH:
         raise ValueError("Query length exceeds the maximum allowed limit.")
 
     con = get_athena_connection()
