@@ -64,6 +64,14 @@ def main() -> None:
     with st.sidebar:
         st.date_input(label="Date Range", value=(), on_change=val_changed, key="date")
         st.selectbox(
+            label="File Category",
+            on_change=val_changed,
+            key="file_category",
+            options=get_deduplicated_data_in_a_column(data, "file_category"),
+            index=None,
+            placeholder="Select a file category",
+        )
+        st.selectbox(
             label="Instrument Type",
             on_change=val_changed,
             key=INST_TYPE_LABEL,
@@ -222,10 +230,8 @@ def build_and_display_chart_and_text_info(
     instrument_count = len(
         dataframe_in_target_range.drop_duplicates(
             subset=[
-                SERIAL_NUMBER_LABEL,
-                INST_TYPE_LABEL,
-                INST_MODEL_LABEL,
                 INST_NAME_LABEL,
+                SERIAL_NUMBER_LABEL,
             ]
         ).index
     )

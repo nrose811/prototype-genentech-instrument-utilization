@@ -31,7 +31,7 @@ def date_data_point_in_user_selection(
         match those associated with the input date
         Otherwise, false
     """
-    in_date_range, id_match, model_match, name_match = False, False, False, False
+    in_date_range, type_match, model_match, name_match, serial_number_match = False, False, False, False, False
 
     # grab user input
     user_input_instrument_type = st.session_state.get(INST_TYPE_LABEL)
@@ -46,7 +46,7 @@ def date_data_point_in_user_selection(
         not user_input_instrument_type
         or entry_data[INST_TYPE_LABEL] == user_input_instrument_type
     ):
-        id_match = True
+        type_match = True
     if (
         not user_input_instrument_model
         or entry_data[INST_MODEL_LABEL] == user_input_instrument_model
@@ -61,8 +61,8 @@ def date_data_point_in_user_selection(
         not user_input_instrument_serial_number
         or entry_data[SERIAL_NUMBER_LABEL] == user_input_instrument_serial_number
     ):
-        name_match = True
-    return in_date_range and id_match and model_match and name_match
+        serial_number_match = True
+    return in_date_range and type_match and model_match and name_match and serial_number_match
 
 
 def narrow_label_selection_based_on_user_input(data: pd.DataFrame) -> pd.DataFrame:
