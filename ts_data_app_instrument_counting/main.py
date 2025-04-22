@@ -5,7 +5,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ts_data_app_instrument_counting.constants import RECOMMENDED_LABELS
+from ts_data_app_instrument_counting.constants import EMPTY_VALUE, RECOMMENDED_LABELS
 from ts_data_app_instrument_counting.input_data import init_data
 from ts_data_app_instrument_counting.utils import (
     date_data_point_in_user_selection,
@@ -34,7 +34,7 @@ def get_deduplicated_data_in_a_column(data: pd.DataFrame, col: str):
     if col in data.columns:
         col_data = data.get(col)
         return (
-            col_data.drop_duplicates()
+            col_data.drop_duplicates().sort_values()
             if col_data is not None and not col_data.empty
             else []
         )
@@ -57,7 +57,7 @@ def main() -> None:
         st.session_state["bymonth"] = DEFAULT_PLOT_BY_MONTH
     if "data" not in st.session_state:
         init_data()
-        st.session_state["date"] = (date.today() - timedelta(days=180), date.today())
+        st.session_state["date"] = (date.today() - timedelta(days=250), date.today())
         val_changed()
     data = st.session_state.get("data")
 
@@ -249,16 +249,43 @@ def build_and_display_chart_and_text_info(
     if maximum_num_files > 0:
         st.altair_chart(altair_chart, use_container_width=True)
 
-    col1, col2 = st.columns(2)
+    col1, col2, col3 = st.columns(3)
     if st.session_state.get("unique_label"):
+        file_without_the_label_count = (
+            dataframe_in_target_range[st.session_state.get("unique_label")]
+            == EMPTY_VALUE
+        ).sum()
         unique_instruments = dataframe_in_target_range.drop_duplicates(
-            subset=[
-                st.session_state.get("unique_label")
-            ]
-        )
+            subset=[st.session_state.get("unique_label")]
+        ).replace(EMPTY_VALUE, "")
         instrument_count = len(unique_instruments.index)
-        col1.metric(label=f"Unique \"{st.session_state.get('unique_label')}\" Count", value=instrument_count)
-        st.dataframe(unique_instruments)
+        col1.metric(
+            label="Unique Instrument Count",
+            value=instrument_count,
+        )
+        col2.metric(
+            label="Files Don't Have the Unique Label",
+            value=file_without_the_label_count,
+        )
+        st.dataframe(
+            unique_instruments.drop(
+                columns=[
+                    "file_id",
+                    "file_created_at",
+                    "record_created_at",
+                    "file_category",
+                ]
+            )
+        )
     else:
-        col1.metric(label="Unique Value Count", value="N/A. No unique label selected.")
-    col2.metric(label="File Count", value=file_count)
+        col1.metric(
+            label="Unique Instrument Count",
+            help="Select a unique label to see the unique instrument count",
+            value="N/A",
+        )
+        col2.metric(
+            label="Files Don't Have the Unique Label",
+            help="Select a unique label to see the unique instrument count",
+            value="N/A",
+        )
+    col3.metric(label="File Count", value=file_count)

@@ -18,7 +18,7 @@ A data app to visualize the number of unique instruments and the number of files
 ## Limitations
 
 - The app will query all records in `file_attribute_v1` table when first load. The filtering will happen in memory.
-- The app will query all files in TDP and not distinguish between `RAW`, `IDS`, or `PROCESSED`
+- The filters are not adaptive. For example, the instrument model filter options will not shrink based on the selected instrument type.
 
 ## Changelog
 

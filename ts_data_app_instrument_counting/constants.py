@@ -4,3 +4,5 @@ RECOMMENDED_LABELS = {
     "instrument_name": "instrument_name",
     "instrument_type": "instrument_type",
 }
+
+EMPTY_VALUE = "__empty__"

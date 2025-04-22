@@ -244,7 +244,9 @@ def test_date_data_point_in_user_selection(
 ):
     """Test date_data_point_in_user_selection"""
     # Arrange
-    st.session_state["instrument_serial_number"] = label_input["instrument_serial_number"]
+    st.session_state["instrument_serial_number"] = label_input[
+        "instrument_serial_number"
+    ]
     st.session_state["instrument_type"] = label_input["instrument_type"]
     st.session_state["instrument_model"] = label_input["instrument_model"]
     st.session_state["instrument_name"] = label_input["instrument_name"]

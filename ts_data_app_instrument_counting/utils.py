@@ -31,7 +31,14 @@ def date_data_point_in_user_selection(
         match those associated with the input date
         Otherwise, false
     """
-    in_date_range, type_match, model_match, name_match, serial_number_match, category_match = False, False, False, False, False, False
+    (
+        in_date_range,
+        type_match,
+        model_match,
+        name_match,
+        serial_number_match,
+        category_match,
+    ) = (False, False, False, False, False, False)
 
     # grab user input
     user_input_instrument_type = st.session_state.get(INST_TYPE_LABEL)
@@ -68,7 +75,14 @@ def date_data_point_in_user_selection(
         or entry_data["file_category"] == user_input_file_category
     ):
         category_match = True
-    return in_date_range and type_match and model_match and name_match and serial_number_match and category_match
+    return (
+        in_date_range
+        and type_match
+        and model_match
+        and name_match
+        and serial_number_match
+        and category_match
+    )
 
 
 def narrow_label_selection_based_on_user_input(data: pd.DataFrame) -> pd.DataFrame:
@@ -91,7 +105,6 @@ def narrow_label_selection_based_on_user_input(data: pd.DataFrame) -> pd.DataFra
     user_input_instrument_serial_number = st.session_state.get(SERIAL_NUMBER_LABEL)
     user_input_file_category = st.session_state.get("file_category")
 
-
     if user_input_instrument_type:
         in_selection_data = in_selection_data[
             in_selection_data[INST_TYPE_LABEL] == user_input_instrument_type
@@ -111,8 +124,7 @@ def narrow_label_selection_based_on_user_input(data: pd.DataFrame) -> pd.DataFra
         ]
     if user_input_file_category:
         in_selection_data = in_selection_data[
-            in_selection_data["file_category"]
-            == user_input_file_category
+            in_selection_data["file_category"] == user_input_file_category
         ]
 
     return in_selection_data

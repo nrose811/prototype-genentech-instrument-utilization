@@ -3,6 +3,9 @@
 ## Table of contents <!-- omit in toc -->
 
 - [Getting started](#getting-started)
+  - [Set up your AWS credentials locally](#set-up-your-aws-credentials-locally)
+  - [Start Streamlit](#start-streamlit)
+- [Formatting files](#formatting-files)
 - [Editing markdown files](#editing-markdown-files)
 - [Directory structure](#directory-structure)
 - [Running tests](#running-tests)
@@ -10,10 +13,22 @@
 
 ## Getting started
 
-- Add pre-commit as a commit hook with `pre-commit install`
-- Install the project with `poetry install`
-- Start the app with `poe start` 🚀 (or `poetry run poe start` if you do not have [poethepoet](https://poethepoet.natn.io/index.html) installed)
-- See other tasks configured for the project with `poe -h`
+### Set up your AWS credentials locally
+
+1. Copy and paste your `ts-developers` account access key in to `~/.aws/credentials` file and use it as the default profile
+2. Make sure your sso login is active by running `aws sso login` and choose
+   `ts-developers` account because the test org is on DEV.
+
+### Start Streamlit
+
+1. Install the project with `poetry install`
+2. Start the app with `poe start` 🚀 (or `poetry run poe start` if you do not have [poethepoet](https://poethepoet.natn.io/index.html) installed)
+   - See other tasks configured for the project with `poe -h`
+
+## Formatting files
+
+1. (can skip if pre-commit is already installed) Add pre-commit as a commit hook with `pre-commit install`
+2. Run `pre-commit run --all-files`
 
 ## Editing markdown files
 
