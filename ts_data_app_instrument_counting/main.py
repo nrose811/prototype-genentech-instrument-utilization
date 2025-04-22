@@ -45,7 +45,6 @@ def get_deduplicated_data_in_a_column(data: pd.DataFrame, col: str):
 
 def main() -> None:
     """The main function of the streamlit app."""
-
     st.set_page_config(layout="wide")
 
     # Set styles from CSS file to better match TDP
@@ -53,6 +52,7 @@ def main() -> None:
     css_file_path = files("ts_data_app_instrument_counting").joinpath("style.css")
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
+
     if "bymonth" not in st.session_state:
         st.session_state["bymonth"] = DEFAULT_PLOT_BY_MONTH
     if "data" not in st.session_state:
@@ -62,6 +62,19 @@ def main() -> None:
     data = st.session_state.get("data")
 
     with st.sidebar:
+        st.title("Instrument Counting App")
+
+        st.header("Define Uniqueness")
+        st.selectbox(
+            label="The selected label should have values unique per instrument.",
+            on_change=val_changed,
+            key="unique_label",
+            options=[SERIAL_NUMBER_LABEL, INST_NAME_LABEL],
+            index=None,
+            placeholder="Select a label",
+        )
+
+        st.header("Filters")
         st.date_input(label="Date Range", value=(), on_change=val_changed, key="date")
         st.selectbox(
             label="File Category",
@@ -118,36 +131,36 @@ def main() -> None:
 def val_changed() -> None:
     """Base function that runs whenever a parameter, either date selection or a label, is changed."""
     data = st.session_state.get("data")
-    date_val = st.session_state.get("date")
-    if len(date_val) == 2:
-        min_date = date_val[0]
-        max_date = date_val[1]
-        date_data = {}
+    date_range = st.session_state.get("date")
+    if len(date_range) == 2:
+        min_date = date_range[0]
+        max_date = date_range[1]
+        date_and_file_count = {}
         data_in_target_range = []
         for entry in data.iterrows():
             entry_data = entry[1]
             date = entry_data.get("file_created_at")
             if date_data_point_in_user_selection(min_date, max_date, date, entry_data):
                 data_in_target_range.append(entry_data)
-                if date not in date_data:
-                    date_data[date] = 0
-                date_data[date] += 1
-        fill_empty_dates(min_date, max_date, date_data)
-        date_data_val = pd.DataFrame(
-            date_data.items(), columns=["Date", "Number of Files Uploaded"]
+                if date not in date_and_file_count:
+                    date_and_file_count[date] = 0
+                date_and_file_count[date] += 1
+        fill_empty_dates(min_date, max_date, date_and_file_count)
+        date_and_file_count_df = pd.DataFrame(
+            date_and_file_count.items(), columns=["Date", "Number of Files Uploaded"]
         )
-        if len(date_data_val) > 0:
+        if len(date_and_file_count_df) > 0:
             build_and_display_chart_and_text_info(
-                data, date_data_val, data_in_target_range, max_date, min_date
+                data, date_and_file_count_df, data_in_target_range, max_date, min_date
             )
-        elif len(date_data_val) == 0:
+        elif len(date_and_file_count_df) == 0:
             st.text(
                 f"No data found in given range {str(min_date)}-{str(max_date)} with the selected parameters."
             )
 
 
 def build_and_display_chart_and_text_info(
-    data, date_data_val, data_in_target_range, max_date, min_date
+    data, date_and_file_count_df: pd.DataFrame, data_in_target_range, max_date, min_date
 ) -> None:
     """
     Builds and displays both charts and text information.
@@ -159,13 +172,13 @@ def build_and_display_chart_and_text_info(
     """
     maximum_num_files = (
         0
-        if len(date_data_val.get("Number of Files Uploaded")) == 0
-        else max(date_data_val.get("Number of Files Uploaded"))
+        if len(date_and_file_count_df.get("Number of Files Uploaded")) == 0
+        else max(date_and_file_count_df.get("Number of Files Uploaded"))
     )
     date_range = max_date - min_date
     if st.session_state.get("bymonth"):
         months = {}
-        for date in date_data_val.iterrows():
+        for date in date_and_file_count_df.iterrows():
             date_key = date[1].get("Date")
             date_val = date[1].get("Number of Files Uploaded")
             month_with_leading_0 = f"0{date_key.month}"
@@ -203,7 +216,7 @@ def build_and_display_chart_and_text_info(
         )
     else:
         altair_chart = (
-            alt.Chart(date_data_val)
+            alt.Chart(date_and_file_count_df)
             .mark_line(interpolate="monotone")
             .encode(
                 alt.X(
@@ -222,28 +235,24 @@ def build_and_display_chart_and_text_info(
                 ),
             )
         )
-    file_count = sum(date_data_val.get("Number of Files Uploaded"))
+    file_count = sum(date_and_file_count_df.get("Number of Files Uploaded"))
 
     dataframe_in_target_range = pd.DataFrame(
         data_in_target_range, columns=data.columns.values.tolist()
     )
-    instrument_count = len(
-        dataframe_in_target_range.drop_duplicates(
-            subset=[
-                INST_NAME_LABEL,
-                SERIAL_NUMBER_LABEL,
-            ]
-        ).index
-    )
+
     if maximum_num_files > 0:
         st.altair_chart(altair_chart, use_container_width=True)
-    if not (
-        st.session_state.get("instrument_serial_number")
-        and st.session_state.get("instrument_type")
-        and st.session_state.get("instrument_model")
-        and st.session_state.get("instrument_name")
-    ):
-        # st.header(f"Total Number of Unique Instruments Uploading: {instrument_count}")
-        st.metric(label="Unique Value Count", value=instrument_count)
-    # st.header(f"Total Number of Files Uploaded in Selected Time Period: {file_count}")
+
+    if st.session_state.get("unique_label"):
+        instrument_count = len(
+            dataframe_in_target_range.drop_duplicates(
+                subset=[
+                    st.session_state.get("unique_label")
+                ]
+            ).index
+        )
+        st.metric(label=f"Unique \"{st.session_state.get('unique_label')}\" Count", value=instrument_count)
+    else:
+        st.metric(label="Unique Value Count", value="N/A. No unique label selected.")
     st.metric(label="File Count", value=file_count)
