@@ -17,6 +17,7 @@ INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
 INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
 DEFAULT_PLOT_BY_MONTH = True
+DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 250
 MAX_ROWS_DETAILED_DATA = 50
 
 
@@ -58,7 +59,10 @@ def main() -> None:
         st.session_state["bymonth"] = DEFAULT_PLOT_BY_MONTH
     if "data" not in st.session_state:
         init_data()
-        st.session_state["date"] = (date.today() - timedelta(days=250), date.today())
+        st.session_state["date"] = (
+            date.today() - timedelta(days=DEFAULT_RELATIVE_DAY_BEFORE_TODAY),
+            date.today(),
+        )
         val_changed()
     data = st.session_state.get("data")
 
@@ -77,7 +81,11 @@ def main() -> None:
         )
 
         st.header("Filters")
-        st.date_input(label="Date Range", value=(), on_change=val_changed, key="date")
+        st.date_input(
+            label="Date Range",
+            on_change=val_changed,
+            key="date",
+        )
         st.selectbox(
             label="File Category",
             on_change=val_changed,
@@ -128,7 +136,6 @@ def main() -> None:
         )
         st.toggle(
             label="View By Month",
-            value=DEFAULT_PLOT_BY_MONTH,
             on_change=val_changed,
             key="bymonth",
         )
@@ -275,6 +282,7 @@ def build_and_display_chart_and_text_info(
             label="Unique Instrument Count",
             help="Empty values are excluded",
             value=instrument_count,
+            border=True,
         )
         st.dataframe(unique_label_count_df)
     else:
@@ -282,9 +290,14 @@ def build_and_display_chart_and_text_info(
             label="Unique Instrument Count",
             help="Select a unique label to see the unique instrument count",
             value="N/A",
+            border=True,
         )
 
-    col2.metric(label="File Count", value=file_count)
+    col2.metric(
+        label="File Count",
+        value=file_count,
+        border=True,
+    )
 
     unique_instruments_details_df = dataframe_in_target_range.replace(EMPTY_VALUE, "")
     unique_instruments_details_df = unique_instruments_details_df.sort_values(
