@@ -66,7 +66,8 @@ def main() -> None:
 
         st.header("Define Uniqueness")
         st.selectbox(
-            label="The selected label should have values unique per instrument.",
+            label="Select an unique label",
+            help="The selected label should have values unique per instrument.",
             on_change=val_changed,
             key="unique_label",
             options=[SERIAL_NUMBER_LABEL, INST_NAME_LABEL],
@@ -86,6 +87,7 @@ def main() -> None:
         )
         st.selectbox(
             label="Instrument Type",
+            help="Instrument category like 'Bioreactor', 'Plate Reader', 'Cell Counter', etc.",
             on_change=val_changed,
             key=INST_TYPE_LABEL,
             options=get_deduplicated_data_in_a_column(data, INST_TYPE_LABEL),
@@ -94,6 +96,7 @@ def main() -> None:
         )
         st.selectbox(
             label="Instrument Model",
+            help="Vendor defined instrument model name",
             on_change=val_changed,
             key=INST_MODEL_LABEL,
             options=get_deduplicated_data_in_a_column(data, INST_MODEL_LABEL),
@@ -102,6 +105,7 @@ def main() -> None:
         )
         st.selectbox(
             label="Instrument Name",
+            help="Customer defined human-readable instrument name",
             on_change=val_changed,
             key=INST_NAME_LABEL,
             options=[
@@ -114,6 +118,7 @@ def main() -> None:
         )
         st.selectbox(
             label="Serial Number",
+            help="Serial number of the instrument",
             on_change=val_changed,
             key=SERIAL_NUMBER_LABEL,
             options=get_deduplicated_data_in_a_column(data, SERIAL_NUMBER_LABEL),
@@ -244,15 +249,16 @@ def build_and_display_chart_and_text_info(
     if maximum_num_files > 0:
         st.altair_chart(altair_chart, use_container_width=True)
 
+    col1, col2 = st.columns(2)
     if st.session_state.get("unique_label"):
-        instrument_count = len(
-            dataframe_in_target_range.drop_duplicates(
-                subset=[
-                    st.session_state.get("unique_label")
-                ]
-            ).index
+        unique_instruments = dataframe_in_target_range.drop_duplicates(
+            subset=[
+                st.session_state.get("unique_label")
+            ]
         )
-        st.metric(label=f"Unique \"{st.session_state.get('unique_label')}\" Count", value=instrument_count)
+        instrument_count = len(unique_instruments.index)
+        col1.metric(label=f"Unique \"{st.session_state.get('unique_label')}\" Count", value=instrument_count)
+        st.dataframe(unique_instruments)
     else:
-        st.metric(label="Unique Value Count", value="N/A. No unique label selected.")
-    st.metric(label="File Count", value=file_count)
+        col1.metric(label="Unique Value Count", value="N/A. No unique label selected.")
+    col2.metric(label="File Count", value=file_count)
