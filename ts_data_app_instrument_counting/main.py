@@ -17,6 +17,7 @@ INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
 INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
 DEFAULT_PLOT_BY_MONTH = True
+MAX_ROWS_DETAILED_DATA = 50
 
 
 def get_deduplicated_data_in_a_column(data: pd.DataFrame, col: str):
@@ -249,43 +250,47 @@ def build_and_display_chart_and_text_info(
     if maximum_num_files > 0:
         st.altair_chart(altair_chart, use_container_width=True)
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2 = st.columns(2)
     if st.session_state.get("unique_label"):
-        file_without_the_label_count = (
+        unique_label_count_df = (
             dataframe_in_target_range[st.session_state.get("unique_label")]
-            == EMPTY_VALUE
-        ).sum()
-        unique_instruments = dataframe_in_target_range.drop_duplicates(
-            subset=[st.session_state.get("unique_label")]
-        ).replace(EMPTY_VALUE, "")
-        instrument_count = len(unique_instruments.index)
+            .value_counts()
+            .reset_index()
+        )
+        unique_label_count_df.columns = [
+            st.session_state.get("unique_label"),
+            "File Count",
+        ]
+        unique_label_count_df.sort_values(
+            by=st.session_state.get("unique_label"), inplace=True
+        )
+        instrument_count = (
+            len(unique_label_count_df.index) - 1
+            if EMPTY_VALUE
+            in unique_label_count_df[st.session_state.get("unique_label")].values
+            else len(unique_label_count_df.index)
+        )
+
         col1.metric(
             label="Unique Instrument Count",
+            help="Empty values are excluded",
             value=instrument_count,
         )
-        col2.metric(
-            label="Files Don't Have the Unique Label",
-            value=file_without_the_label_count,
-        )
-        st.dataframe(
-            unique_instruments.drop(
-                columns=[
-                    "file_id",
-                    "file_created_at",
-                    "record_created_at",
-                    "file_category",
-                ]
-            )
-        )
+        st.dataframe(unique_label_count_df)
     else:
         col1.metric(
             label="Unique Instrument Count",
             help="Select a unique label to see the unique instrument count",
             value="N/A",
         )
-        col2.metric(
-            label="Files Don't Have the Unique Label",
-            help="Select a unique label to see the unique instrument count",
-            value="N/A",
-        )
-    col3.metric(label="File Count", value=file_count)
+
+    col2.metric(label="File Count", value=file_count)
+
+    unique_instruments_details_df = dataframe_in_target_range.replace(EMPTY_VALUE, "")
+    unique_instruments_details_df = unique_instruments_details_df.sort_values(
+        by="file_created_at", ascending=False
+    ).reset_index(drop=True)
+    st.text(
+        f"First {MAX_ROWS_DETAILED_DATA} Files After Filtering Ordered By Last Created Date"
+    )
+    st.dataframe(unique_instruments_details_df.head(MAX_ROWS_DETAILED_DATA))
