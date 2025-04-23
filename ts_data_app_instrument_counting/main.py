@@ -67,7 +67,7 @@ def main() -> None:
     data = st.session_state.get("data")
 
     with st.sidebar:
-        st.title("Instrument Counting App")
+        st.title("Instrument Tracking App")
 
         st.header("Define Uniqueness")
         st.selectbox(
@@ -268,9 +268,9 @@ def build_and_display_chart_and_text_info(
             st.session_state.get("unique_label"),
             "File Count",
         ]
-        unique_label_count_df.sort_values(
-            by=st.session_state.get("unique_label"), inplace=True
-        )
+        unique_label_count_df = unique_label_count_df.sort_values(
+            by=st.session_state.get("unique_label")
+        ).reset_index(drop=True)
         instrument_count = (
             len(unique_label_count_df.index) - 1
             if EMPTY_VALUE
