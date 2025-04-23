@@ -1,14 +1,15 @@
-# Instrument Counting Data App <!-- omit in toc -->
+# Instrument Tracking Data App <!-- omit in toc -->
 
 ## Version <!-- omit in toc -->
 
-v0.1.0
+v0.2.0
 
 ## Table of Contents <!-- omit in toc -->
 
 - [Summary](#summary)
 - [Limitations](#limitations)
 - [Changelog](#changelog)
+  - [v0.2.0](#v020)
   - [v0.1.0](#v010)
 
 ## Summary
@@ -21,6 +22,13 @@ A data app to visualize the number of unique instruments and the number of files
 - The filters are not adaptive. For example, the instrument model filter options will not shrink based on the selected instrument type.
 
 ## Changelog
+
+### v0.2.0
+
+- Update to use the TetraScience recommended labels as filter options and unique label options
+- Plot graph by month by default
+- Set default time range for the date picker
+- Various UI improvements for better user experience
 
 ### v0.1.0
 
