@@ -11,3 +11,21 @@ header div {
 body * {
   font-family: 'Roboto', sans-serif !important;
 }
+
+.header-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.subheader {
+  font-size: 15px;
+  color: #949494;
+}

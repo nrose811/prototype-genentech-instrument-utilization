@@ -1,3 +1,4 @@
+import base64
 from datetime import date, timedelta
 from importlib.resources import files
 
@@ -47,13 +48,28 @@ def get_deduplicated_data_in_a_column(data: pd.DataFrame, col: str):
 
 def main() -> None:
     """The main function of the streamlit app."""
-    st.set_page_config(layout="wide")
+    st.set_page_config(page_title="Instrument Tracking App", layout="wide")
 
     # Set styles from CSS file to better match TDP
     # Includes: change the typeface and also remove the rainbow top header bar
     css_file_path = files("ts_data_app_instrument_counting").joinpath("style.css")
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
+
+    # Display app title with icon in main view
+    icon_path = files("ts_data_app_instrument_counting").joinpath("../images/icon.png")
+    st.markdown(
+        f"""
+            <div class='header-container'>
+            <img src="data:image/png;base64,{base64.b64encode(open(icon_path, "rb").read()).decode()}" width="58" />
+                <div>
+                    <div class="title">Instrument Tracking App</div>
+                    <div class="subheader">Track unique instruments</div>
+                </div>
+            </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     if "bymonth" not in st.session_state:
         st.session_state["bymonth"] = DEFAULT_PLOT_BY_MONTH
@@ -67,8 +83,6 @@ def main() -> None:
     data = st.session_state.get("data")
 
     with st.sidebar:
-        st.title("Instrument Tracking App")
-
         st.header("Define Uniqueness")
         st.selectbox(
             label="Select an unique label",
