@@ -59,9 +59,11 @@ def test_build_and_display_chart():
         }
     ]
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
+    # Create a mock container for testing
+    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, data_in_target_range, max_date, min_date, container
     )
 
     # Assert
@@ -100,9 +102,11 @@ def test_build_and_display_chart_all_labels():
         }
     ]
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
+    # Create a mock container for testing
+    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, data_in_target_range, max_date, min_date, container
     )
 
     # Assert
@@ -141,9 +145,11 @@ def test_build_and_display_chart_by_month():
         }
     ]
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
+    # Create a mock container for testing
+    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, data_in_target_range, max_date, min_date, container
     )
 
     # Assert
@@ -162,9 +168,11 @@ def test_build_and_display_chart_no_data():
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
     data_in_target_range = []
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
+    # Create a mock container for testing
+    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, data_in_target_range, max_date, min_date, container
     )
 
     # Assert
@@ -183,9 +191,11 @@ def test_build_and_display_chart_no_data_by_month():
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
     data_in_target_range = []
     max_date, min_date = (date(2024, 6, 23), date(2024, 11, 23))
+    # Create a mock container for testing
+    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, data_in_target_range, max_date, min_date, container
     )
 
     # Assert
@@ -202,6 +212,8 @@ def test_val_changed():
     st.session_state[INST_NAME_LABEL] = None
     st.session_state["data"] = dummy_data
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
+    # Create a mock container and store it in session state
+    st.session_state["main_content_container"] = st.container()
     # Act
     val_changed()
 
@@ -219,6 +231,8 @@ def test_val_changed_only_one_date():
     st.session_state[INST_NAME_LABEL] = None
     st.session_state["data"] = dummy_data
     st.session_state["date"] = tuple([date(2024, 6, 23)])
+    # Create a mock container and store it in session state
+    st.session_state["main_content_container"] = st.container()
     # Act
     val_changed()
 
@@ -236,6 +250,8 @@ def test_val_changed_no_values_in_target_range():
     st.session_state[INST_NAME_LABEL] = None
     st.session_state["data"] = dummy_data
     st.session_state["date"] = (date(2022, 6, 23), date(2022, 11, 23))
+    # Create a mock container and store it in session state
+    st.session_state["main_content_container"] = st.container()
     # Act
     val_changed()
 
