@@ -1,9 +1,9 @@
 {
-  "name": "Instrument Counting",
+  "name": "Instrument Tracking",
   "description": "A data app to visualize the number of unique instruments and the number of files uploaded in a given time period.",
   "namespace": "common",
   "slug": "instrument-counting",
-  "version": "v0.1.0",
+  "version": "v0.2.0",
   "icon": "images/icon.png",
   "type": "connector",
   "labels": [
