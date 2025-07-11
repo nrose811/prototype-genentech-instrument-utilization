@@ -1,6 +1,6 @@
 import base64
-from pathlib import Path
 from datetime import date, timedelta
+from pathlib import Path
 
 import altair as alt
 import pandas as pd
