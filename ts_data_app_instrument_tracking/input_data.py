@@ -65,7 +65,7 @@ def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
 def init_data() -> None:
     """Query Athena and initialize the returned data into Streamlit"""
     sql_query = (
-        files("ts_data_app_instrument_counting").joinpath("query.sql").read_text()
+        files("ts_data_app_instrument_tracking").joinpath("query.sql").read_text()
     )
     data = query_athena(sql_query)
     data["file_created_at"] = data["file_created_at"].apply(lambda x: x.date())

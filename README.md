@@ -16,6 +16,8 @@ v0.2.0
 
 A data app to visualize the number of unique instruments and the number of files uploaded in a given time period.
 
+Please see the [getting started guide](https://tetrascience.zendesk.com/hc/en-us/articles/37592806640781-Tetra-Instrument-Tracking-App-Setup-Guide) on the TetraConnect Hub.
+
 ## Limitations
 
 - The app will query all records in `file_attribute_v1` table when first load. The filtering will happen in memory.

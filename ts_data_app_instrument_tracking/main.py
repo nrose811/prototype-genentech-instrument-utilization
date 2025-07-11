@@ -51,7 +51,7 @@ def main() -> None:
     st.set_page_config(page_title="Instrument Tracking App", layout="wide")
 
     # Set styles from CSS file to better match TDP
-    css_file_path = files("ts_data_app_instrument_counting").joinpath("style.css")
+    css_file_path = files("ts_data_app_instrument_tracking").joinpath("style.css")
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
 
@@ -66,7 +66,7 @@ def main() -> None:
 
     # Display app title with icon in the header container
     with header_container:
-        icon_path = files("ts_data_app_instrument_counting").joinpath(
+        icon_path = files("ts_data_app_instrument_tracking").joinpath(
             "../images/icon.png"
         )
         html_content = f"""
