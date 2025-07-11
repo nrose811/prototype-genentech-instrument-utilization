@@ -67,7 +67,7 @@ def main() -> None:
     # Display app title with icon in the header container
     with header_container:
         # Navigate from this file to the project root, then to images/icon.png
-        icon_path = Path(__file__).parent.parent / "images" / "icon.png"
+        icon_path = Path(__file__).parents[1].joinpath("images/icon.png")
         html_content = f"""
         <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
             <img src="data:image/png;base64,{base64.b64encode(open(icon_path, "rb").read()).decode()}" style="width: 50px; height: auto;">
