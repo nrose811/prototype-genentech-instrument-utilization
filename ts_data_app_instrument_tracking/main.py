@@ -1,6 +1,6 @@
 import base64
+from pathlib import Path
 from datetime import date, timedelta
-from importlib.resources import files
 
 import altair as alt
 import pandas as pd
@@ -51,7 +51,7 @@ def main() -> None:
     st.set_page_config(page_title="Instrument Tracking App", layout="wide")
 
     # Set styles from CSS file to better match TDP
-    css_file_path = files("ts_data_app_instrument_tracking").joinpath("style.css")
+    css_file_path = Path(__file__).parent / "style.css"
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
 
@@ -66,9 +66,8 @@ def main() -> None:
 
     # Display app title with icon in the header container
     with header_container:
-        icon_path = files("ts_data_app_instrument_tracking").joinpath(
-            "../images/icon.png"
-        )
+        # Navigate from this file to the project root, then to images/icon.png
+        icon_path = Path(__file__).parent.parent / "images" / "icon.png"
         html_content = f"""
         <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
             <img src="data:image/png;base64,{base64.b64encode(open(icon_path, "rb").read()).decode()}" style="width: 50px; height: auto;">
@@ -100,7 +99,7 @@ def main() -> None:
     with st.sidebar:
         st.header("Define Uniqueness")
         st.selectbox(
-            label="Select an unique label",
+            label="Select an unique label to see the unique instrument count",
             help="The selected label should have values unique per instrument.",
             on_change=val_changed,
             key="unique_label",
