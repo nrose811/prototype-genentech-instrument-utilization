@@ -7,7 +7,7 @@ import streamlit as st
 from pyathena.arrow.cursor import ArrowCursor
 from pyathena.connection import Connection
 
-from ts_data_app_instrument_counting.constants import EMPTY_VALUE
+from ts_data_app_instrument_tracking.constants import EMPTY_VALUE
 
 # The athena connection is configured through environment variables, with fallbacks to
 # hardcoded values for athena in TDP UAT, org simplo-dev.

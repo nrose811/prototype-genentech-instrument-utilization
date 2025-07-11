@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
-from ts_data_app_instrument_counting.constants import RECOMMENDED_LABELS
+from ts_data_app_instrument_tracking.constants import RECOMMENDED_LABELS
 
 SERIAL_NUMBER_LABEL = RECOMMENDED_LABELS.get("instrument_serial_number")
 INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")

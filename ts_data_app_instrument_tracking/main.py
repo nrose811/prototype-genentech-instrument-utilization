@@ -6,9 +6,9 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ts_data_app_instrument_counting.constants import EMPTY_VALUE, RECOMMENDED_LABELS
-from ts_data_app_instrument_counting.input_data import init_data
-from ts_data_app_instrument_counting.utils import (
+from ts_data_app_instrument_tracking.constants import EMPTY_VALUE, RECOMMENDED_LABELS
+from ts_data_app_instrument_tracking.input_data import init_data
+from ts_data_app_instrument_tracking.utils import (
     date_data_point_in_user_selection,
     fill_empty_dates,
 )

@@ -5,7 +5,7 @@
   "runtime": "python3.11",
   "functions": [
     {
-      "slug": "instrument-counting",
+      "slug": "instrument-tracking",
       "function": "main.main",
       "allowedIds": []
     }
