@@ -99,7 +99,7 @@ def main() -> None:
     with st.sidebar:
         st.header("Define Uniqueness")
         st.selectbox(
-            label="Select an unique label to see the unique instrument count",
+            label="Select a unique label to see the unique instrument count",
             help="The selected label should have values unique per instrument.",
             on_change=val_changed,
             key="unique_label",
