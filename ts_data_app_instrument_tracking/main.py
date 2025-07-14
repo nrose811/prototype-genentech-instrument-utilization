@@ -20,6 +20,8 @@ INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
 DEFAULT_PLOT_BY_MONTH = True
 DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 250
 MAX_ROWS_DETAILED_DATA = 50
+LOGO_IMAGE = Path(__file__).parents[1].joinpath("images/icon.png")
+ENCODED_LOGO_IMAGE = base64.b64encode(open(LOGO_IMAGE, "rb").read()).decode()
 
 
 def get_deduplicated_data_in_a_column(data: pd.DataFrame, col: str):
@@ -67,10 +69,9 @@ def main() -> None:
     # Display app title with icon in the header container
     with header_container:
         # Navigate from this file to the project root, then to images/icon.png
-        icon_path = Path(__file__).parents[1].joinpath("images/icon.png")
         html_content = f"""
         <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-            <img src="data:image/png;base64,{base64.b64encode(open(icon_path, "rb").read()).decode()}" style="width: 50px; height: auto;">
+            <img src="data:image/png;base64,{ENCODED_LOGO_IMAGE}" style="width: 50px; height: auto;">
             <h1 style="margin: 0; padding: 0;">Instrument Tracking App</h1>
         </div>
         """

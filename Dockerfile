@@ -44,6 +44,7 @@ RUN --mount=type=secret,id=TS_PYPI_VIRTUAL_TOKEN \
 # Install the python app (this is done after the dependencies to avoid re-installing them
 # on every change in the app code)
 COPY ts_data_app_instrument_tracking ts_data_app_instrument_tracking
+COPY images ./images/
 COPY app.py app.py
 RUN poetry install --only-root
 
