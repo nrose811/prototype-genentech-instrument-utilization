@@ -17,7 +17,6 @@ INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
 DEFAULT_PLOT_BY_MONTH = True
 DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 90
-MAX_ROWS_DETAILED_DATA = 50
 
 
 # Utility Functions
@@ -386,8 +385,7 @@ def build_and_display_chart_and_text_info(
     unique_instruments_details_df = unique_instruments_details_df.sort_values(
         by="file_created_at", ascending=False
     ).reset_index(drop=True)
-    st.text(f"Only the last {MAX_ROWS_DETAILED_DATA} uploaded files are shown")
-    st.dataframe(unique_instruments_details_df.head(MAX_ROWS_DETAILED_DATA))
+    st.dataframe(unique_instruments_details_df)
 
 
 # Main Function (Entry Point)
