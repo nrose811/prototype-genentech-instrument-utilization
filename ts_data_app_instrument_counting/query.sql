@@ -1,5 +1,5 @@
 SELECT
-    file_attribute_v1.file_id,
+    MAX(file_info_v1.file_id) AS file_id,
     MAX(file_info_v1.file_path) AS file_path,
     MAX(file_info_v1.source_type) AS source_type,
     MAX(file_info_v1.category) AS file_category,
@@ -30,8 +30,8 @@ SELECT
         END
     ) as instrument_serial_number
 FROM
-    file_attribute_v1
-    INNER JOIN file_info_v1 ON file_attribute_v1.file_id = file_info_v1.file_id
+    file_info_v1
+    LEFT JOIN file_attribute_v1 ON file_info_v1.file_id = file_attribute_v1.file_id
 WHERE
     (%(min_date)s IS NULL OR file_info_v1.created_at >= DATE(%(min_date)s))
     AND (%(max_date)s IS NULL OR file_info_v1.created_at <= DATE(%(max_date)s))
@@ -53,4 +53,4 @@ WHERE
         WHERE key = 'instrument_serial_number' AND value = %(serial_number)s
     ))
 GROUP BY
-    file_attribute_v1.file_id
+    file_info_v1.file_id
