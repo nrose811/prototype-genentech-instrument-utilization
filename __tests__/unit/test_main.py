@@ -20,12 +20,18 @@ dummy_data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.cs
 dummy_data["file_created_at"] = dummy_data["file_created_at"].apply(
     lambda x: datetime.fromisoformat(x).date()
 )
+# Create complete mock data that matches what the SQL query returns
 dumy_data_from_query = pd.read_csv(
     "__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv"
 )
 dumy_data_from_query["file_created_at"] = dumy_data_from_query["file_created_at"].apply(
     lambda x: datetime.fromisoformat(x)
 )
+# Add missing columns that the SQL query returns
+dumy_data_from_query["file_path"] = "/path/to/file"
+dumy_data_from_query["source_type"] = "test_source"
+dumy_data_from_query["file_category"] = "test_category"
+dumy_data_from_query["instrument_type"] = "test_type"
 
 
 def test_build_and_display_chart():
@@ -278,7 +284,7 @@ def test_main(mocker):
     # No assertion, just testing that no error ocurred.
 
 
-def test_main_already_has_data():
+def test_main_already_has_data(mocker):
     """Test Main when data is already cached in streamlit.session_state"""
     # Arrange
     for key in st.session_state.keys():
@@ -287,6 +293,12 @@ def test_main_already_has_data():
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
     st.session_state["data"] = dummy_data
 
+    # Mock database calls to avoid requiring AWS credentials
+    mocker.patch(
+        "ts_data_app_instrument_tracking.input_data.query_athena",
+        return_value=dumy_data_from_query,
+    )
+
     # Act
     main()
 
@@ -294,7 +306,7 @@ def test_main_already_has_data():
     # No assertion, just testing that no error ocurred.
 
 
-def test_main_with_labels():
+def test_main_with_labels(mocker):
     """Test Main when labels have values"""
     # Arrange
     for key in st.session_state.keys():
@@ -306,6 +318,13 @@ def test_main_with_labels():
     st.session_state[INST_TYPE_LABEL] = "test_type"
     st.session_state[INST_MODEL_LABEL] = "ab"
     st.session_state[INST_NAME_LABEL] = "test_machine"
+
+    # Mock database calls to avoid requiring AWS credentials
+    mocker.patch(
+        "ts_data_app_instrument_tracking.input_data.query_athena",
+        return_value=dumy_data_from_query,
+    )
+
     # Act
     main()
 
