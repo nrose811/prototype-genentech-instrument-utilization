@@ -1,4 +1,4 @@
-# Developing instrument-counting <!-- omit in toc -->
+# Developing instrument-tracking <!-- omit in toc -->
 
 ## Table of contents <!-- omit in toc -->
 
@@ -39,7 +39,7 @@ If using vscode, please install the extension.
 
 The directory structure follows that of standard Python repositories using `poetry`.
 
-Python code meant to be imported or otherwise used by this data app should only be added to the `ts_data_app_instrument_counting` directory. Tests should all be located in the `__tests__` directory.
+Python code meant to be imported or otherwise used by this data app should only be added to the `ts_data_app_instrument_tracking` directory. Tests should all be located in the `__tests__` directory.
 
 ## Running tests
 
@@ -53,6 +53,6 @@ To run all tests, execute `poetry run pytest` or `poe test`.
 > Once a data app has been published to an environment, it is VERY hard to remove it.
 
 PR builds are automatically created and published to dev/uat TDP environments when creating or updating a pull request.
-Regardless of the ts-data-app-instrument-counting version, PRs are published with the version `0.0.{PR number}`.
+Regardless of the ts-data-app-instrument-tracking version, PRs are published with the version `0.0.{PR number}`.
 
 Releases of the app can be made from `main` (or release) branches. Use the Github GUI to create a new release from `main` and name the new tag according to the app version using the form `vX.Y.Z`. This triggers the _Publish Tag_ github action that automatically publishes to dev/uat environments. The same action also publishes to prod after approval, depending on the squad, usually from the squad admin team.

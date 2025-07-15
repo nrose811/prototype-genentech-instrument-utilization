@@ -1,14 +1,14 @@
 import base64
 from datetime import date, timedelta
-from importlib.resources import files
+from pathlib import Path
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
-from ts_data_app_instrument_counting.constants import EMPTY_VALUE, RECOMMENDED_LABELS
-from ts_data_app_instrument_counting.input_data import init_data
-from ts_data_app_instrument_counting.utils import (
+from ts_data_app_instrument_tracking.constants import EMPTY_VALUE, RECOMMENDED_LABELS
+from ts_data_app_instrument_tracking.input_data import init_data
+from ts_data_app_instrument_tracking.utils import (
     date_data_point_in_user_selection,
     fill_empty_dates,
 )
@@ -20,6 +20,8 @@ INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
 DEFAULT_PLOT_BY_MONTH = True
 DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 250
 MAX_ROWS_DETAILED_DATA = 50
+LOGO_IMAGE = Path(__file__).parents[1].joinpath("images/icon.png")
+ENCODED_LOGO_IMAGE = base64.b64encode(open(LOGO_IMAGE, "rb").read()).decode()
 
 
 def get_deduplicated_data_in_a_column(data: pd.DataFrame, col: str):
@@ -51,7 +53,7 @@ def main() -> None:
     st.set_page_config(page_title="Instrument Tracking App", layout="wide")
 
     # Set styles from CSS file to better match TDP
-    css_file_path = files("ts_data_app_instrument_counting").joinpath("style.css")
+    css_file_path = Path(__file__).parent / "style.css"
     css_content = css_file_path.read_text()
     st.html(f"<style>{css_content}/style>")
 
@@ -66,12 +68,10 @@ def main() -> None:
 
     # Display app title with icon in the header container
     with header_container:
-        icon_path = files("ts_data_app_instrument_counting").joinpath(
-            "../images/icon.png"
-        )
+        # Navigate from this file to the project root, then to images/icon.png
         html_content = f"""
         <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-            <img src="data:image/png;base64,{base64.b64encode(open(icon_path, "rb").read()).decode()}" style="width: 50px; height: auto;">
+            <img src="data:image/png;base64,{ENCODED_LOGO_IMAGE}" style="width: 50px; height: auto;">
             <h1 style="margin: 0; padding: 0;">Instrument Tracking App</h1>
         </div>
         """
@@ -100,7 +100,7 @@ def main() -> None:
     with st.sidebar:
         st.header("Define Uniqueness")
         st.selectbox(
-            label="Select an unique label",
+            label="Select a unique label to see the unique instrument count",
             help="The selected label should have values unique per instrument.",
             on_change=val_changed,
             key="unique_label",
