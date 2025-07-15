@@ -17,7 +17,7 @@
 
 1. Copy and paste your `ts-developers` account access key in to `~/.aws/credentials` file and use it as the default profile
 2. Make sure your sso login is active by running `aws sso login` and choose
-   `ts-developers` account because the test org is on DEV. See input_date.py for the env and org info.
+   `ts-developers` account because the test org is on DEV. See input_data.py for the env and org info.
 
 ### Start Streamlit
 

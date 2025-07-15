@@ -105,5 +105,4 @@ def init_data(
         lambda x: x.date() if hasattr(x, "date") else x
     )
     data = data.replace("", EMPTY_VALUE)
-    print(data)
     st.session_state["data"] = data
