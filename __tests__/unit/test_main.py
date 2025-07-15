@@ -320,9 +320,17 @@ def test_date_range_changed(mocker):
         del st.session_state[key]
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
     st.session_state["main_content_container"] = st.container()
+    st.session_state["main_content_placeholder"] = st.container()
 
     # Mock the init_data function to avoid actual database calls
-    mock_init_data = mocker.patch("ts_data_app_instrument_counting.main.init_data")
+    # We need to set up session state data for val_changed to work
+    def mock_init_data_side_effect(*args, **kwargs):
+        st.session_state["data"] = dummy_data
+
+    mock_init_data = mocker.patch(
+        "ts_data_app_instrument_counting.main.init_data",
+        side_effect=mock_init_data_side_effect,
+    )
     mock_val_changed = mocker.patch("ts_data_app_instrument_counting.main.val_changed")
 
     # Act
