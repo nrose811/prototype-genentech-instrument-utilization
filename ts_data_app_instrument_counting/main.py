@@ -18,7 +18,7 @@ INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
 INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
 DEFAULT_PLOT_BY_MONTH = True
-DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 250
+DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 90
 MAX_ROWS_DETAILED_DATA = 50
 
 
@@ -84,11 +84,15 @@ def main() -> None:
     if "bymonth" not in st.session_state:
         st.session_state["bymonth"] = DEFAULT_PLOT_BY_MONTH
     if "data" not in st.session_state:
-        init_data()
+        # Set the default date range first
         st.session_state["date"] = (
             date.today() - timedelta(days=DEFAULT_RELATIVE_DAY_BEFORE_TODAY),
             date.today(),
         )
+        # Pass both min and max dates to init_data for optimized querying
+        min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
+        max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
+        init_data(min_date, max_date)
         val_changed()
     data = st.session_state.get("data")
 
@@ -112,6 +116,7 @@ def main() -> None:
         st.header("Filters")
         st.date_input(
             label="Date Range",
+            help="The date is the date when the file is last updated not created.",
             on_change=val_changed,
             key="date",
         )
@@ -356,6 +361,6 @@ def build_and_display_chart_and_text_info(
             by="file_created_at", ascending=False
         ).reset_index(drop=True)
         st.text(
-            f"First {MAX_ROWS_DETAILED_DATA} Files After Filtering Ordered By Last Created Date"
+            f"First {MAX_ROWS_DETAILED_DATA} files after filtering ordered by record_created_at (last modified date)"
         )
         st.dataframe(unique_instruments_details_df.head(MAX_ROWS_DETAILED_DATA))

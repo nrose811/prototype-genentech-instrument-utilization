@@ -37,8 +37,11 @@ SELECT
 FROM
     file_attribute_v1
     INNER JOIN file_info_v1 ON file_attribute_v1.file_id = file_info_v1.file_id
--- WHERE
---     "type" = 'label'
+WHERE
+    (%(min_date)s IS NULL OR file_info_v1.record_created_at >= DATE(%(min_date)s))
+    AND (%(max_date)s IS NULL OR file_info_v1.record_created_at <= DATE(%(max_date)s))
+-- Additional filters can be added here:
+--     AND "type" = 'label'
 --     AND (
 --         "key" = 'instrument_type'
 --         OR "key" = 'instrument_serial_number'

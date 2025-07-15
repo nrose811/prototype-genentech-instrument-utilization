@@ -10,7 +10,7 @@ from pyathena.connection import Connection
 from ts_data_app_instrument_counting.constants import EMPTY_VALUE
 
 # The athena connection is configured through environment variables, with fallbacks to
-# hardcoded values for athena in TDP UAT, org simplo-dev.
+# hardcoded values for athena in TDP DEV, org tetra-data-general-2.
 S3_BUCKET = os.environ.get(
     "ATHENA_S3_OUTPUT_LOCATION", "ts-platform-dev-athena-results"
 )
@@ -62,12 +62,28 @@ def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
     return table
 
 
-def init_data() -> None:
-    """Query Athena and initialize the returned data into Streamlit"""
+def init_data(min_date: str = None, max_date: str = None) -> None:
+    """Query Athena and initialize the returned data into Streamlit
+
+    Args:
+        min_date: Optional minimum date string in 'YYYY-MM-DD' format to filter
+                 file_attribute_v1 records by record_created_at
+        max_date: Optional maximum date string in 'YYYY-MM-DD' format to filter
+                 file_attribute_v1 records by record_created_at
+    """
     sql_query = (
         files("ts_data_app_instrument_counting").joinpath("query.sql").read_text()
     )
-    data = query_athena(sql_query)
+
+    # Add date filtering if dates are provided
+    params = {}
+    if min_date:
+        params["min_date"] = min_date
+    if max_date:
+        params["max_date"] = max_date
+
+    data = query_athena(sql_query, params)
+
     data["file_created_at"] = data["file_created_at"].apply(lambda x: x.date())
     data = data.replace("", EMPTY_VALUE)
     st.session_state["data"] = data
