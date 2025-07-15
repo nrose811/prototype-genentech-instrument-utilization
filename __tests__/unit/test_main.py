@@ -6,6 +6,7 @@ import streamlit as st
 from ts_data_app_instrument_counting.constants import RECOMMENDED_LABELS
 from ts_data_app_instrument_counting.main import (
     build_and_display_chart_and_text_info,
+    date_range_changed,
     main,
     val_changed,
 )
@@ -63,7 +64,7 @@ def test_build_and_display_chart():
     container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
@@ -106,7 +107,7 @@ def test_build_and_display_chart_all_labels():
     container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
@@ -149,7 +150,7 @@ def test_build_and_display_chart_by_month():
     container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
@@ -172,7 +173,7 @@ def test_build_and_display_chart_no_data():
     container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
@@ -195,7 +196,7 @@ def test_build_and_display_chart_no_data_by_month():
     container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
@@ -310,3 +311,27 @@ def test_main_with_labels():
 
     # Assert
     # No assertion, just testing that no error ocurred.
+
+
+def test_date_range_changed(mocker):
+    """Test date_range_changed function"""
+    # Arrange
+    for key in st.session_state.keys():
+        del st.session_state[key]
+    st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
+    st.session_state["main_content_container"] = st.container()
+
+    # Mock the init_data function to avoid actual database calls
+    mock_init_data = mocker.patch(
+        "ts_data_app_instrument_counting.main.init_data"
+    )
+    mock_val_changed = mocker.patch(
+        "ts_data_app_instrument_counting.main.val_changed"
+    )
+
+    # Act
+    date_range_changed()
+
+    # Assert
+    mock_init_data.assert_called_once_with("2024-06-23", "2024-11-23")
+    mock_val_changed.assert_called_once()

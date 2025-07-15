@@ -61,8 +61,14 @@ def main() -> None:
     header_container = st.container()
     main_content_container = st.container()
 
-    # Store the main content container in session state so it can be accessed by val_changed
+    # Create a placeholder for the main content that can be easily cleared
+    if "main_content_placeholder" not in st.session_state:
+        with main_content_container:
+            st.session_state["main_content_placeholder"] = st.empty()
+
+    # Store both the container and placeholder in session state
     st.session_state["main_content_container"] = main_content_container
+    main_content_placeholder = st.session_state["main_content_placeholder"]
 
     # Display app title with icon in the header container
     with header_container:
@@ -89,10 +95,32 @@ def main() -> None:
             date.today() - timedelta(days=DEFAULT_RELATIVE_DAY_BEFORE_TODAY),
             date.today(),
         )
+
+        # Show initial loading message using the placeholder
+        date_range_days = DEFAULT_RELATIVE_DAY_BEFORE_TODAY
+        if date_range_days <= 30:
+            time_estimate = "This should take just a few seconds."
+        elif date_range_days <= 90:
+            time_estimate = "This may take 10-30 seconds."
+        else:
+            time_estimate = "This may take 30-60 seconds."
+
+        with st.session_state["main_content_placeholder"].container():
+            st.info(f"""
+            🔄 **Loading instrument tracking data for the last {date_range_days} days**
+
+            {time_estimate}
+
+            *You can adjust the date range in the sidebar after loading.*
+            """)
+
         # Pass both min and max dates to init_data for optimized querying
         min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
         max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
         init_data(min_date, max_date)
+
+        # Clear the loading message before displaying results
+        main_content_container.empty()
         val_changed()
     data = st.session_state.get("data")
 
@@ -116,8 +144,11 @@ def main() -> None:
         st.header("Filters")
         st.date_input(
             label="Date Range",
-            help="The date is the date when the file is last updated not created.",
-            on_change=val_changed,
+            help=(
+                "The date is the date when the file is last updated not "
+                "created. Longer date ranges may take more time to query."
+            ),
+            on_change=date_range_changed,
             key="date",
         )
         st.selectbox(
@@ -175,6 +206,63 @@ def main() -> None:
         )
 
 
+def date_range_changed() -> None:
+    """Handle date range changes with loading message and requerying."""
+    new_date_range = st.session_state.get("date")
+
+    # Check if we have a valid date range
+    if not new_date_range or len(new_date_range) != 2:
+        return
+
+    # Get the main content placeholder
+    main_content_placeholder = st.session_state.get("main_content_placeholder")
+
+    # Show loading message using the placeholder
+    if main_content_placeholder:
+        # Calculate date range for user feedback
+        min_date, max_date = new_date_range
+        date_range_days = (max_date - min_date).days
+
+        # Create user-friendly loading message
+        if date_range_days <= 30:
+            time_estimate = "This should take just a few seconds."
+        elif date_range_days <= 90:
+            time_estimate = "This may take 10-30 seconds."
+        elif date_range_days <= 365:
+            time_estimate = "This may take 30-60 seconds."
+        else:
+            time_estimate = (
+                "This may take 1-2 minutes due to the large date range."
+            )
+
+        date_range_text = (
+            f"{min_date.strftime('%Y-%m-%d')} to "
+            f"{max_date.strftime('%Y-%m-%d')}"
+        )
+
+        with main_content_placeholder.container():
+            st.info(f"""
+            🔄 **Querying data for {date_range_days} days ({date_range_text})**
+
+            {time_estimate}
+
+            *Tip: Shorter date ranges load faster!*
+            """)
+
+    # Requery the data with new date range
+    min_date_str = new_date_range[0].strftime("%Y-%m-%d")
+    max_date_str = new_date_range[1].strftime("%Y-%m-%d")
+
+    try:
+        init_data(min_date_str, max_date_str)
+        # After successful query, update the display (this will clear the loading message)
+        val_changed()
+    except Exception as e:
+        if main_content_placeholder:
+            with main_content_placeholder.container():
+                st.error(f"Error querying data: {str(e)}")
+
+
 def val_changed() -> None:
     """Base function that runs whenever a parameter, either date selection or a label, is changed."""
     data = st.session_state.get("data")
@@ -197,23 +285,27 @@ def val_changed() -> None:
             date_and_file_count.items(), columns=["Date", "Number of Files Uploaded"]
         )
 
-        # Get the main content container from session state
-        main_content_container = st.session_state.get("main_content_container")
+        # Get the main content placeholder from session state
+        main_content_placeholder = st.session_state.get("main_content_placeholder")
 
         if len(date_and_file_count_df) > 0:
-            build_and_display_chart_and_text_info(
-                data,
-                date_and_file_count_df,
-                data_in_target_range,
-                max_date,
-                min_date,
-                main_content_container,
-            )
+            # Clear the placeholder and display the chart
+            if main_content_placeholder:
+                with main_content_placeholder.container():
+                    build_and_display_chart_and_text_info(
+                        data,
+                        date_and_file_count_df,
+                        data_in_target_range,
+                        max_date,
+                        min_date,
+                    )
         elif len(date_and_file_count_df) == 0:
-            with main_content_container:
-                st.text(
-                    f"No data found in given range {str(min_date)}-{str(max_date)} with the selected parameters."
-                )
+            # Clear the placeholder and show no data message
+            if main_content_placeholder:
+                with main_content_placeholder.container():
+                    st.text(
+                        f"No data found in given range {str(min_date)}-{str(max_date)} with the selected parameters."
+                    )
 
 
 def build_and_display_chart_and_text_info(
@@ -222,7 +314,6 @@ def build_and_display_chart_and_text_info(
     data_in_target_range,
     max_date,
     min_date,
-    container,
 ) -> None:
     """
     Builds and displays both charts and text information.
@@ -231,136 +322,130 @@ def build_and_display_chart_and_text_info(
         data: pandas.DataFrame containing the queried data from file_info and file_attributes
         date_data_val: pandas.DataFrame containing the data for the graph
         data_in_target_range: Array that contains the full selection of input data that was used to construct date_data_val
-        container: The Streamlit container to render content in
     """
-    # Use the provided container to display all content
-    with container:
-        # Clear previous content
-        container.empty()
+    maximum_num_files = (
+        0
+        if len(date_and_file_count_df.get("Number of Files Uploaded")) == 0
+        else max(date_and_file_count_df.get("Number of Files Uploaded"))
+    )
+    date_range = max_date - min_date
+    if st.session_state.get("bymonth"):
+        months = {}
+        for date in date_and_file_count_df.iterrows():
+            date_key = date[1].get("Date")
+            date_val = date[1].get("Number of Files Uploaded")
+            month_with_leading_0 = f"0{date_key.month}"
+            month_year = f"{date_key.year}/{date_key.month if date_key.month >= 10 else month_with_leading_0}"
+            if month_year not in months:
+                months[month_year] = 0
+            months[month_year] += date_val
 
+        months_val = pd.DataFrame(
+            months.items(), columns=["Month", "Number of Files Uploaded"]
+        )
         maximum_num_files = (
             0
-            if len(date_and_file_count_df.get("Number of Files Uploaded")) == 0
-            else max(date_and_file_count_df.get("Number of Files Uploaded"))
+            if len(months_val.get("Number of Files Uploaded")) == 0
+            else max(months_val.get("Number of Files Uploaded"))
         )
-        date_range = max_date - min_date
-        if st.session_state.get("bymonth"):
-            months = {}
-            for date in date_and_file_count_df.iterrows():
-                date_key = date[1].get("Date")
-                date_val = date[1].get("Number of Files Uploaded")
-                month_with_leading_0 = f"0{date_key.month}"
-                month_year = f"{date_key.year}/{date_key.month if date_key.month >= 10 else month_with_leading_0}"
-                if month_year not in months:
-                    months[month_year] = 0
-                months[month_year] += date_val
+        altair_chart = (
+            alt.Chart(months_val)
+            .mark_bar()
+            .encode(
+                alt.X(
+                    "Month",
+                ),
+                alt.Y(
+                    "Number of Files Uploaded",
+                    axis=(
+                        (alt.Axis(tickCount=maximum_num_files))
+                        if maximum_num_files <= 10
+                        else None
+                        # There is currently a bug in altair that breaks the "tickMinStep" parameter
+                        # If that bug is ever fixed, replace this logic with tickMinStep = 1
+                    ),
+                ),
+            )
+        )
+    else:
+        altair_chart = (
+            alt.Chart(date_and_file_count_df)
+            .mark_line(interpolate="monotone")
+            .encode(
+                alt.X(
+                    "Date",
+                    axis=alt.Axis(format="%Y-%m-%d", tickCount=date_range.days),
+                ),
+                alt.Y(
+                    "Number of Files Uploaded",
+                    axis=(
+                        (alt.Axis(tickCount=maximum_num_files))
+                        if maximum_num_files <= 10
+                        else None
+                        # There is currently a bug in altair that breaks the "tickMinStep" parameter
+                        # If that bug is ever fixed, replace this logic with tickMinStep = 1
+                    ),
+                ),
+            )
+        )
+    file_count = sum(date_and_file_count_df.get("Number of Files Uploaded"))
 
-            months_val = pd.DataFrame(
-                months.items(), columns=["Month", "Number of Files Uploaded"]
-            )
-            maximum_num_files = (
-                0
-                if len(months_val.get("Number of Files Uploaded")) == 0
-                else max(months_val.get("Number of Files Uploaded"))
-            )
-            altair_chart = (
-                alt.Chart(months_val)
-                .mark_bar()
-                .encode(
-                    alt.X(
-                        "Month",
-                    ),
-                    alt.Y(
-                        "Number of Files Uploaded",
-                        axis=(
-                            (alt.Axis(tickCount=maximum_num_files))
-                            if maximum_num_files <= 10
-                            else None
-                            # There is currently a bug in altair that breaks the "tickMinStep" parameter
-                            # If that bug is ever fixed, replace this logic with tickMinStep = 1
-                        ),
-                    ),
-                )
-            )
-        else:
-            altair_chart = (
-                alt.Chart(date_and_file_count_df)
-                .mark_line(interpolate="monotone")
-                .encode(
-                    alt.X(
-                        "Date",
-                        axis=alt.Axis(format="%Y-%m-%d", tickCount=date_range.days),
-                    ),
-                    alt.Y(
-                        "Number of Files Uploaded",
-                        axis=(
-                            (alt.Axis(tickCount=maximum_num_files))
-                            if maximum_num_files <= 10
-                            else None
-                            # There is currently a bug in altair that breaks the "tickMinStep" parameter
-                            # If that bug is ever fixed, replace this logic with tickMinStep = 1
-                        ),
-                    ),
-                )
-            )
-        file_count = sum(date_and_file_count_df.get("Number of Files Uploaded"))
+    dataframe_in_target_range = pd.DataFrame(
+        data_in_target_range, columns=data.columns.values.tolist()
+    )
 
-        dataframe_in_target_range = pd.DataFrame(
-            data_in_target_range, columns=data.columns.values.tolist()
+    if maximum_num_files > 0:
+        st.altair_chart(altair_chart, use_container_width=True)
+
+    col1, col2 = st.columns(2)
+    if st.session_state.get("unique_label"):
+        unique_label_count_df = (
+            dataframe_in_target_range[st.session_state.get("unique_label")]
+            .value_counts()
+            .reset_index()
+        )
+        unique_label_count_df.columns = [
+            st.session_state.get("unique_label"),
+            "File Count",
+        ]
+        unique_label_count_df = unique_label_count_df.sort_values(
+            by=st.session_state.get("unique_label")
+        ).reset_index(drop=True)
+        instrument_count = (
+            len(unique_label_count_df.index) - 1
+            if EMPTY_VALUE
+            in unique_label_count_df[st.session_state.get("unique_label")].values
+            else len(unique_label_count_df.index)
         )
 
-        if maximum_num_files > 0:
-            st.altair_chart(altair_chart, use_container_width=True)
-
-        col1, col2 = st.columns(2)
-        if st.session_state.get("unique_label"):
-            unique_label_count_df = (
-                dataframe_in_target_range[st.session_state.get("unique_label")]
-                .value_counts()
-                .reset_index()
-            )
-            unique_label_count_df.columns = [
-                st.session_state.get("unique_label"),
-                "File Count",
-            ]
-            unique_label_count_df = unique_label_count_df.sort_values(
-                by=st.session_state.get("unique_label")
-            ).reset_index(drop=True)
-            instrument_count = (
-                len(unique_label_count_df.index) - 1
-                if EMPTY_VALUE
-                in unique_label_count_df[st.session_state.get("unique_label")].values
-                else len(unique_label_count_df.index)
-            )
-
-            col1.metric(
-                label="Unique Instrument Count",
-                help="Empty values are excluded",
-                value=instrument_count,
-                border=True,
-            )
-            st.dataframe(unique_label_count_df)
-        else:
-            col1.metric(
-                label="Unique Instrument Count",
-                help="Select a unique label to see the unique instrument count",
-                value="N/A",
-                border=True,
-            )
-
-        col2.metric(
-            label="File Count",
-            value=file_count,
+        col1.metric(
+            label="Unique Instrument Count",
+            help="Empty values are excluded",
+            value=instrument_count,
+            border=True,
+        )
+        st.dataframe(unique_label_count_df)
+    else:
+        col1.metric(
+            label="Unique Instrument Count",
+            help="Select a unique label to see the unique instrument count",
+            value="N/A",
             border=True,
         )
 
-        unique_instruments_details_df = dataframe_in_target_range.replace(
-            EMPTY_VALUE, ""
-        )
-        unique_instruments_details_df = unique_instruments_details_df.sort_values(
-            by="file_created_at", ascending=False
-        ).reset_index(drop=True)
-        st.text(
-            f"First {MAX_ROWS_DETAILED_DATA} files after filtering ordered by record_created_at (last modified date)"
-        )
-        st.dataframe(unique_instruments_details_df.head(MAX_ROWS_DETAILED_DATA))
+    col2.metric(
+        label="File Count",
+        value=file_count,
+        border=True,
+    )
+
+    unique_instruments_details_df = dataframe_in_target_range.replace(
+        EMPTY_VALUE, ""
+    )
+    unique_instruments_details_df = unique_instruments_details_df.sort_values(
+        by="file_created_at", ascending=False
+    ).reset_index(drop=True)
+    st.text(
+        f"First {MAX_ROWS_DETAILED_DATA} files after filtering ordered by record_created_at (last modified date)"
+    )
+    st.dataframe(unique_instruments_details_df.head(MAX_ROWS_DETAILED_DATA))
