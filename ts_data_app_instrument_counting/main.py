@@ -178,9 +178,7 @@ def requery_data(trigger_type: str = "filter") -> None:
 
         # Update dropdown options data when date range changes
         if trigger_type == "date":
-            st.session_state["dropdown_options_data"] = (
-                st.session_state["data"].copy()
-            )
+            st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
 
         # Update the display with new data
         val_changed()
@@ -388,9 +386,7 @@ def build_and_display_chart_and_text_info(
     unique_instruments_details_df = unique_instruments_details_df.sort_values(
         by="file_created_at", ascending=False
     ).reset_index(drop=True)
-    st.text(
-        f"Only the last {MAX_ROWS_DETAILED_DATA} uploaded files are shown"
-    )
+    st.text(f"Only the last {MAX_ROWS_DETAILED_DATA} uploaded files are shown")
     st.dataframe(unique_instruments_details_df.head(MAX_ROWS_DETAILED_DATA))
 
 
@@ -504,9 +500,7 @@ def main() -> None:
         st.header("Filters")
         st.date_input(
             label="Date Range",
-            help=(
-                "File creation date"
-            ),
+            help=("File creation date"),
             on_change=date_range_changed,
             key="date",
         )
