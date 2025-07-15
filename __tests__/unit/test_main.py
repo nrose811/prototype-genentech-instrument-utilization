@@ -328,10 +328,10 @@ def test_date_range_changed(mocker):
         st.session_state["data"] = dummy_data
 
     mock_init_data = mocker.patch(
-        "ts_data_app_instrument_counting.main.init_data",
+        "ts_data_app_instrument_tracking.main.init_data",
         side_effect=mock_init_data_side_effect,
     )
-    mock_val_changed = mocker.patch("ts_data_app_instrument_counting.main.val_changed")
+    mock_val_changed = mocker.patch("ts_data_app_instrument_tracking.main.val_changed")
 
     # Act
     date_range_changed()
