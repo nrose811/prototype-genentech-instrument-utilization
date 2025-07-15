@@ -35,6 +35,10 @@ _check_env_file_exists.shell = "test -f .env || echo 'Warning: No .env file foun
 help = "Run pytest"
 cmd = "pytest"
 
+[tool.poe.tasks.test-no-aws]
+help = "Run pytest without AWS-dependent tests (for CI/CD)"
+cmd = "pytest -m 'not requires_aws'"
+
 [tool.poe.tasks.start]
 help = "Start the streamlit app"
 cmd = "streamlit run app.py"
@@ -74,6 +78,9 @@ extend-exclude = ".*snapshots.*|.venv/"
 addopts = "-vv --cov"
 testpaths = [
     "__tests__",
+]
+markers = [
+    "requires_aws: marks tests as requiring AWS credentials (deselect with '-m \"not requires_aws\"')",
 ]
 
 [tool.coverage.run]
