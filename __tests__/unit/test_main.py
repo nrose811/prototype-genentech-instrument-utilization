@@ -3,8 +3,8 @@ from datetime import date, datetime
 import pandas as pd
 import streamlit as st
 
-from ts_data_app_instrument_counting.constants import RECOMMENDED_LABELS
-from ts_data_app_instrument_counting.main import (
+from ts_data_app_instrument_tracking.constants import RECOMMENDED_LABELS
+from ts_data_app_instrument_tracking.main import (
     build_and_display_chart_and_text_info,
     date_range_changed,
     main,
@@ -268,7 +268,7 @@ def test_main(mocker):
     st.session_state["bymonth"] = False
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
     mocker.patch(
-        "ts_data_app_instrument_counting.input_data.query_athena",
+        "ts_data_app_instrument_tracking.input_data.query_athena",
         return_value=dumy_data_from_query,
     )
     # Act

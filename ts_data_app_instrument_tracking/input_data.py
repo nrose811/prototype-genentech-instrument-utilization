@@ -7,7 +7,7 @@ import streamlit as st
 from pyathena.arrow.cursor import ArrowCursor
 from pyathena.connection import Connection
 
-from ts_data_app_instrument_counting.constants import EMPTY_VALUE
+from ts_data_app_instrument_tracking.constants import EMPTY_VALUE
 
 # The athena connection is configured through environment variables, with fallbacks to
 # hardcoded values for athena in TDP DEV, org tetra-data-general-2.
@@ -85,7 +85,7 @@ def init_data(
         serial_number: Optional serial number filter
     """
     sql_query = (
-        files("ts_data_app_instrument_counting").joinpath("query.sql").read_text()
+        files("ts_data_app_instrument_tracking").joinpath("query.sql").read_text()
     )
 
     # Build parameters dictionary
