@@ -62,28 +62,48 @@ def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
     return table
 
 
-def init_data(min_date: str = None, max_date: str = None) -> None:
+def init_data(
+    min_date: str = None,
+    max_date: str = None,
+    file_category: str = None,
+    instrument_type: str = None,
+    instrument_model: str = None,
+    instrument_name: str = None,
+    serial_number: str = None,
+) -> None:
     """Query Athena and initialize the returned data into Streamlit
 
     Args:
         min_date: Optional minimum date string in 'YYYY-MM-DD' format to filter
-                 file_attribute_v1 records by record_created_at
+                 file_info_v1 records by record_created_at
         max_date: Optional maximum date string in 'YYYY-MM-DD' format to filter
-                 file_attribute_v1 records by record_created_at
+                 file_info_v1 records by record_created_at
+        file_category: Optional file category filter
+        instrument_type: Optional instrument type filter
+        instrument_model: Optional instrument model filter
+        instrument_name: Optional instrument name filter
+        serial_number: Optional serial number filter
     """
     sql_query = (
         files("ts_data_app_instrument_counting").joinpath("query.sql").read_text()
     )
 
-    # Add date filtering if dates are provided
-    params = {}
-    if min_date:
-        params["min_date"] = min_date
-    if max_date:
-        params["max_date"] = max_date
+    # Build parameters dictionary
+    params = {
+        "min_date": min_date,
+        "max_date": max_date,
+        "file_category": file_category,
+        "instrument_type": instrument_type,
+        "instrument_model": instrument_model,
+        "instrument_name": instrument_name,
+        "serial_number": serial_number,
+    }
 
     data = query_athena(sql_query, params)
 
-    data["file_created_at"] = data["file_created_at"].apply(lambda x: x.date())
+    data["file_created_at"] = data["file_created_at"].apply(
+        lambda x: x.date() if hasattr(x, "date") else x
+    )
     data = data.replace("", EMPTY_VALUE)
+    print(data)
     st.session_state["data"] = data

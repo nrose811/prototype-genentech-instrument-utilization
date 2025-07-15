@@ -322,16 +322,20 @@ def test_date_range_changed(mocker):
     st.session_state["main_content_container"] = st.container()
 
     # Mock the init_data function to avoid actual database calls
-    mock_init_data = mocker.patch(
-        "ts_data_app_instrument_counting.main.init_data"
-    )
-    mock_val_changed = mocker.patch(
-        "ts_data_app_instrument_counting.main.val_changed"
-    )
+    mock_init_data = mocker.patch("ts_data_app_instrument_counting.main.init_data")
+    mock_val_changed = mocker.patch("ts_data_app_instrument_counting.main.val_changed")
 
     # Act
     date_range_changed()
 
     # Assert
-    mock_init_data.assert_called_once_with("2024-06-23", "2024-11-23")
+    mock_init_data.assert_called_once_with(
+        min_date="2024-06-23",
+        max_date="2024-11-23",
+        file_category=None,
+        instrument_type=None,
+        instrument_model=None,
+        instrument_name=None,
+        serial_number=None,
+    )
     mock_val_changed.assert_called_once()
