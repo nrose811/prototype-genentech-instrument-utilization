@@ -59,11 +59,9 @@ def test_build_and_display_chart():
         }
     ]
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
-    # Create a mock container for testing
-    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
@@ -102,11 +100,9 @@ def test_build_and_display_chart_all_labels():
         }
     ]
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
-    # Create a mock container for testing
-    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
@@ -145,11 +141,9 @@ def test_build_and_display_chart_by_month():
         }
     ]
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
-    # Create a mock container for testing
-    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
@@ -168,11 +162,9 @@ def test_build_and_display_chart_no_data():
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
     data_in_target_range = []
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
-    # Create a mock container for testing
-    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
@@ -191,11 +183,9 @@ def test_build_and_display_chart_no_data_by_month():
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
     data_in_target_range = []
     max_date, min_date = (date(2024, 6, 23), date(2024, 11, 23))
-    # Create a mock container for testing
-    container = st.container()
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date, container
+        data, date_data_val, data_in_target_range, max_date, min_date
     )
 
     # Assert
