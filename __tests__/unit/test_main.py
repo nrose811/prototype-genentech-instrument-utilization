@@ -310,6 +310,7 @@ def test_date_range_changed(mocker):
         min_date="2024-06-23",
         max_date="2024-11-23",
         file_category=None,
+        source_type=None,
         instrument_type=None,
         instrument_model=None,
         instrument_name=None,

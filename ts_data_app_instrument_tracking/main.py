@@ -129,6 +129,7 @@ def get_adaptive_dropdown_options(base_data: pd.DataFrame, target_column: str):
     filtered_data = base_data.copy()
 
     # Get current filter selections
+    current_source_type = st.session_state.get("source_type")
     current_file_category = st.session_state.get("file_category")
     current_instrument_type = st.session_state.get(INST_TYPE_LABEL)
     current_instrument_model = st.session_state.get(INST_MODEL_LABEL)
@@ -136,6 +137,11 @@ def get_adaptive_dropdown_options(base_data: pd.DataFrame, target_column: str):
     current_serial_number = st.session_state.get(SERIAL_NUMBER_LABEL)
 
     # Apply filters for all columns EXCEPT the target column
+    if target_column != "source_type" and current_source_type:
+        filtered_data = filtered_data[
+            filtered_data["source_type"] == current_source_type
+        ]
+
     if target_column != "file_category" and current_file_category:
         filtered_data = filtered_data[
             filtered_data["file_category"] == current_file_category
@@ -175,6 +181,7 @@ def requery_data(trigger_type: str = "filter") -> None:
     """
     # Get current filter values
     date_range = st.session_state.get("date")
+    source_type = st.session_state.get("source_type")
     file_category = st.session_state.get("file_category")
     instrument_type = st.session_state.get(INST_TYPE_LABEL)
     instrument_model = st.session_state.get(INST_MODEL_LABEL)
@@ -208,6 +215,7 @@ def requery_data(trigger_type: str = "filter") -> None:
         init_data(
             min_date=min_date_str,
             max_date=max_date_str,
+            source_type=source_type,
             file_category=file_category,
             instrument_type=instrument_type,
             instrument_model=instrument_model,
@@ -488,19 +496,13 @@ def main() -> None:
         max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
         init_data(min_date, max_date)
 
+        # Use the same data for dropdown options to avoid duplicate loading
+        st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
+
         # Clear the loading message before displaying results
         main_content_container.empty()
         val_changed()
 
-    # Load unfiltered data for dropdown options (only once)
-    if "dropdown_options_data" not in st.session_state:
-        min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
-        max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
-        # Load data without any filters for dropdown options
-        init_data(min_date, max_date)
-        st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
-
-    data = st.session_state.get("data")
     dropdown_data = st.session_state.get("dropdown_options_data")
 
     # The rest of the main content will appear in the main content container
@@ -526,6 +528,15 @@ def main() -> None:
             help=("File creation date"),
             on_change=date_range_changed,
             key="date",
+        )
+        st.selectbox(
+            label="Source Type",
+            help="The source system or method that generated the file",
+            on_change=filter_changed,
+            key="source_type",
+            options=get_adaptive_dropdown_options(dropdown_data, "source_type"),
+            index=None,
+            placeholder="Select a source type",
         )
         st.selectbox(
             label="File Category",

@@ -65,6 +65,7 @@ def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
 def init_data(
     min_date: str = None,
     max_date: str = None,
+    source_type: str = None,
     file_category: str = None,
     instrument_type: str = None,
     instrument_model: str = None,
@@ -78,6 +79,7 @@ def init_data(
                  file_info_v1 records by record_created_at
         max_date: Optional maximum date string in 'YYYY-MM-DD' format to filter
                  file_info_v1 records by record_created_at
+        source_type: Optional source type filter
         file_category: Optional file category filter
         instrument_type: Optional instrument type filter
         instrument_model: Optional instrument model filter
@@ -92,6 +94,7 @@ def init_data(
     params = {
         "min_date": min_date,
         "max_date": max_date,
+        "source_type": source_type,
         "file_category": file_category,
         "instrument_type": instrument_type,
         "instrument_model": instrument_model,
