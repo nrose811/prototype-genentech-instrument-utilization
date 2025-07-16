@@ -17,8 +17,20 @@ INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
 DEFAULT_PLOT_BY_MONTH = True
 DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 90
-LOGO_IMAGE = Path(__file__).parents[1].joinpath("images/icon.png")
-ENCODED_LOGO_IMAGE = base64.b64encode(open(LOGO_IMAGE, "rb").read()).decode()
+
+
+@st.cache_data
+def get_encoded_logo():
+    """Cache the logo encoding to avoid repeated file I/O operations."""
+    logo_path = Path(__file__).parents[1].joinpath("images/icon.png")
+    return base64.b64encode(open(logo_path, "rb").read()).decode()
+
+
+@st.cache_data
+def get_css_content():
+    """Cache CSS content to avoid repeated file I/O operations."""
+    css_file_path = Path(__file__).parent / "style.css"
+    return css_file_path.read_text()
 
 
 # Utility Functions
@@ -219,10 +231,6 @@ def val_changed() -> None:
     date_and_file_count_df = pd.DataFrame(
         date_and_file_count.items(), columns=["Date", "Number of Files Uploaded"]
     )
-    data_in_target_range = data.to_dict(
-        "records"
-    )  # Convert to list of dicts efficiently
-
     # Get the main content placeholder from session state
     main_content_placeholder = st.session_state.get("main_content_placeholder")
 
@@ -233,7 +241,6 @@ def val_changed() -> None:
                 build_and_display_chart_and_text_info(
                     data,
                     date_and_file_count_df,
-                    data_in_target_range,
                     max_date,
                     min_date,
                 )
@@ -249,7 +256,6 @@ def val_changed() -> None:
 def build_and_display_chart_and_text_info(
     data,
     date_and_file_count_df: pd.DataFrame,
-    data_in_target_range,
     max_date,
     min_date,
 ) -> None:
@@ -259,7 +265,6 @@ def build_and_display_chart_and_text_info(
     Args:
         data: pandas.DataFrame containing the queried data from file_info and file_attributes
         date_data_val: pandas.DataFrame containing the data for the graph
-        data_in_target_range: Array that contains the full selection of input data that was used to construct date_data_val
     """
     maximum_num_files = (
         0
@@ -268,18 +273,18 @@ def build_and_display_chart_and_text_info(
     )
     date_range = max_date - min_date
     if st.session_state.get("bymonth"):
-        months = {}
-        for date in date_and_file_count_df.iterrows():
-            date_key = date[1].get("Date")
-            date_val = date[1].get("Number of Files Uploaded")
-            month_with_leading_0 = f"0{date_key.month}"
-            month_year = f"{date_key.year}/{date_key.month if date_key.month >= 10 else month_with_leading_0}"
-            if month_year not in months:
-                months[month_year] = 0
-            months[month_year] += date_val
+        # Use vectorized operations for better performance
+        # Ensure Date column is datetime type for .dt accessor
+        if not pd.api.types.is_datetime64_any_dtype(date_and_file_count_df["Date"]):
+            date_and_file_count_df["Date"] = pd.to_datetime(date_and_file_count_df["Date"])
 
-        months_val = pd.DataFrame(
-            months.items(), columns=["Month", "Number of Files Uploaded"]
+        date_and_file_count_df["Month"] = date_and_file_count_df["Date"].dt.strftime(
+            "%Y/%m"
+        )
+        months_val = (
+            date_and_file_count_df.groupby("Month")["Number of Files Uploaded"]
+            .sum()
+            .reset_index()
         )
         maximum_num_files = (
             0
@@ -328,9 +333,8 @@ def build_and_display_chart_and_text_info(
         )
     file_count = sum(date_and_file_count_df.get("Number of Files Uploaded"))
 
-    dataframe_in_target_range = pd.DataFrame(
-        data_in_target_range, columns=data.columns.values.tolist()
-    )
+    # Use the original data directly instead of recreating DataFrame
+    dataframe_in_target_range = data
 
     if maximum_num_files > 0:
         st.altair_chart(altair_chart, use_container_width=True)
@@ -389,9 +393,8 @@ def main() -> None:
     """The main function of the streamlit app."""
     st.set_page_config(page_title="Instrument Tracking App", layout="wide")
 
-    # Set styles from CSS file to better match TDP
-    css_file_path = Path(__file__).parent / "style.css"
-    css_content = css_file_path.read_text()
+    # Set styles from CSS file to better match TDP (cached)
+    css_content = get_css_content()
     st.html(f"<style>{css_content}/style>")
 
     # Create containers for different sections
@@ -411,9 +414,10 @@ def main() -> None:
     # Display app title with icon in the header container
     with header_container:
         # Navigate from this file to the project root, then to images/icon.png
+        encoded_logo = get_encoded_logo()
         html_content = f"""
         <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-            <img src="data:image/png;base64,{ENCODED_LOGO_IMAGE}" style="width: 50px; height: auto;">
+            <img src="data:image/png;base64,{encoded_logo}" style="width: 50px; height: auto;">
             <h1 style="margin: 0; padding: 0;">Instrument Tracking App</h1>
         </div>
         """
