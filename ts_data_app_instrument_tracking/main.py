@@ -16,7 +16,7 @@ INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
 INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
 DEFAULT_PLOT_BY_MONTH = False
-DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 90
+DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 30
 MAX_DISPLAYED_FILES = 100  # Maximum number of files to display in the detailed table
 
 
