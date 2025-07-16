@@ -10,7 +10,7 @@ from pyathena.connection import Connection
 from ts_data_app_instrument_tracking.constants import EMPTY_VALUE
 
 # The athena connection is configured through environment variables, with fallbacks to
-# hardcoded values for athena in TDP UAT, org simplo-dev.
+# hardcoded values for athena in TDP DEV, org tetra-data-general-2.
 S3_BUCKET = os.environ.get(
     "ATHENA_S3_OUTPUT_LOCATION", "ts-platform-dev-athena-results"
 )
@@ -62,12 +62,58 @@ def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
     return table
 
 
-def init_data() -> None:
-    """Query Athena and initialize the returned data into Streamlit"""
+def init_data(
+    min_date: str = None,
+    max_date: str = None,
+    source_type: str = None,
+    file_category: str = None,
+    instrument_type: str = None,
+    instrument_model: str = None,
+    instrument_name: str = None,
+    serial_number: str = None,
+) -> None:
+    """Query Athena and initialize the returned data into Streamlit
+
+    Args:
+        min_date: Optional minimum date string in 'YYYY-MM-DD' format to filter
+                 file_info_v1 records by record_created_at
+        max_date: Optional maximum date string in 'YYYY-MM-DD' format to filter
+                 file_info_v1 records by record_created_at
+        source_type: Optional source type filter
+        file_category: Optional file category filter
+        instrument_type: Optional instrument type filter
+        instrument_model: Optional instrument model filter
+        instrument_name: Optional instrument name filter
+        serial_number: Optional serial number filter
+    """
     sql_query = (
         files("ts_data_app_instrument_tracking").joinpath("query.sql").read_text()
     )
-    data = query_athena(sql_query)
-    data["file_created_at"] = data["file_created_at"].apply(lambda x: x.date())
+
+    # Build parameters dictionary
+    params = {
+        "min_date": min_date,
+        "max_date": max_date,
+        "source_type": source_type,
+        "file_category": file_category,
+        "instrument_type": instrument_type,
+        "instrument_model": instrument_model,
+        "instrument_name": instrument_name,
+        "serial_number": serial_number,
+    }
+
+    data = query_athena(sql_query, params)
+
+    # Optimize date conversion using vectorized operations
+    if not data.empty and "file_created_at" in data.columns:
+        # Use pandas dt accessor for better performance on datetime columns
+        if pd.api.types.is_datetime64_any_dtype(data["file_created_at"]):
+            data["file_created_at"] = data["file_created_at"].dt.date
+        else:
+            # Fallback for non-datetime types
+            data["file_created_at"] = data["file_created_at"].apply(
+                lambda x: x.date() if hasattr(x, "date") else x
+            )
+
     data = data.replace("", EMPTY_VALUE)
     st.session_state["data"] = data

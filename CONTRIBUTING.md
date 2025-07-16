@@ -8,7 +8,7 @@
 - [Formatting files](#formatting-files)
 - [Editing markdown files](#editing-markdown-files)
 - [Directory structure](#directory-structure)
-- [Running tests](#running-tests)
+  - [Testing](#testing)
 - [Publishing](#publishing)
 
 ## Getting started
@@ -17,7 +17,7 @@
 
 1. Copy and paste your `ts-developers` account access key in to `~/.aws/credentials` file and use it as the default profile
 2. Make sure your sso login is active by running `aws sso login` and choose
-   `ts-developers` account because the test org is on DEV.
+   `ts-developers` account because the test org is on DEV. See input_data.py for the env and org info.
 
 ### Start Streamlit
 
@@ -41,11 +41,31 @@ The directory structure follows that of standard Python repositories using `poet
 
 Python code meant to be imported or otherwise used by this data app should only be added to the `ts_data_app_instrument_tracking` directory. Tests should all be located in the `__tests__` directory.
 
-## Running tests
+### Testing
 
-Unit tests and integration tests are located in the `__tests__/unit` and `__tests__/integration` directories, respectively.
+The project includes unit tests that can be run with pytest. Some tests require AWS credentials to access Athena, while others use mocked data.
 
-To run all tests, execute `poetry run pytest` or `poe test`.
+To run all tests:
+
+```bash
+poetry run pytest
+# or using poe
+poetry run poe test
+```
+
+To run tests without AWS credentials (useful for CI/CD):
+
+```bash
+poetry run pytest -m "not requires_aws"
+# or using poe
+poetry run poe test-no-aws
+```
+
+To run only tests that require AWS credentials:
+
+```bash
+pytest -m "requires_aws"
+```
 
 ## Publishing
 
