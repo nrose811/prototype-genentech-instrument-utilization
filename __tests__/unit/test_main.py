@@ -54,21 +54,11 @@ def test_build_and_display_chart():
         ],
         columns=["Date", "Number of Files Uploaded"],
     )
-    data_in_target_range = [
-        {
-            "file_id": "84934778-4f45-4c79-83a2-2a8b4e485d23",
-            SERIAL_NUMBER_LABEL: "instrument_serial_number",
-            INST_TYPE_LABEL: "instrument_type",
-            INST_MODEL_LABEL: "instrument_model",
-            INST_NAME_LABEL: "instrument_name",
-            "file_created_at": "2016-11-17 20:38:32.000",
-            "record_created_at": "2024-08-01 21:29:21.910 UTC",
-        }
-    ]
+
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, max_date, min_date
     )
 
     # Assert
@@ -95,21 +85,11 @@ def test_build_and_display_chart_all_labels():
         ],
         columns=["Date", "Number of Files Uploaded"],
     )
-    data_in_target_range = [
-        {
-            "file_id": "84934778-4f45-4c79-83a2-2a8b4e485d23",
-            SERIAL_NUMBER_LABEL: "instrument_serial_number",
-            INST_TYPE_LABEL: "instrument_type",
-            INST_MODEL_LABEL: "instrument_model",
-            INST_NAME_LABEL: "instrument_name",
-            "file_created_at": "2016-11-17 20:38:32.000",
-            "record_created_at": "2024-08-01 21:29:21.910 UTC",
-        }
-    ]
+
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, max_date, min_date
     )
 
     # Assert
@@ -136,21 +116,11 @@ def test_build_and_display_chart_by_month():
         ],
         columns=["Date", "Number of Files Uploaded"],
     )
-    data_in_target_range = [
-        {
-            "file_id": "84934778-4f45-4c79-83a2-2a8b4e485d23",
-            SERIAL_NUMBER_LABEL: "instrument_serial_number",
-            INST_TYPE_LABEL: "instrument_type",
-            INST_MODEL_LABEL: "instrument_model",
-            INST_NAME_LABEL: "instrument_name",
-            "file_created_at": "2016-11-17 20:38:32.000",
-            "record_created_at": "2024-08-01 21:29:21.910 UTC",
-        }
-    ]
+
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, max_date, min_date
     )
 
     # Assert
@@ -167,11 +137,11 @@ def test_build_and_display_chart_no_data():
     st.session_state[INST_NAME_LABEL] = None
     data = dummy_data
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
-    data_in_target_range = []
+
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, max_date, min_date
     )
 
     # Assert
@@ -188,11 +158,11 @@ def test_build_and_display_chart_no_data_by_month():
     st.session_state[INST_NAME_LABEL] = None
     data = dummy_data
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
-    data_in_target_range = []
+
     max_date, min_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
     build_and_display_chart_and_text_info(
-        data, date_data_val, data_in_target_range, max_date, min_date
+        data, date_data_val, max_date, min_date
     )
 
     # Assert
