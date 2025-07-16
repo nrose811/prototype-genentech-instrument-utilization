@@ -426,7 +426,7 @@ def main() -> None:
     if "data" not in st.session_state:
         # Set the default date range first
         st.session_state["date"] = (
-            date.today() - timedelta(days=DEFAULT_RELATIVE_DAY_BEFORE_TODAY)
+            date.today() - timedelta(days=DEFAULT_RELATIVE_DAY_BEFORE_TODAY),
             date.today(),
         )
 
