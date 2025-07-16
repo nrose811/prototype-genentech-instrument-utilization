@@ -43,33 +43,6 @@ def get_deduplicated_data_in_a_column(data: pd.DataFrame, col: str):
         return []
 
 
-@st.cache_data
-def get_cached_dropdown_options(data_hash: str, base_data: pd.DataFrame, target_column: str) -> list:
-    """
-    Cached version of dropdown options processing for better performance.
-
-    Args:
-        data_hash: Hash of the base data for cache invalidation
-        base_data: The unfiltered base data to get options from
-        target_column: The column to get options for
-
-    Returns:
-        List of available options for the target column
-    """
-    if base_data is None or base_data.empty:
-        return []
-
-    if target_column in base_data.columns:
-        col_data = base_data[target_column]
-        return (
-            col_data.dropna().drop_duplicates().sort_values().tolist()
-            if col_data is not None and not col_data.empty
-            else []
-        )
-    else:
-        return []
-
-
 def get_adaptive_dropdown_options(base_data: pd.DataFrame, target_column: str):
     """
     Get dropdown options for target_column that are compatible with current filter selections.
@@ -226,29 +199,6 @@ def filter_changed() -> None:
 
 
 # Business Logic Functions
-@st.cache_data
-def process_date_aggregation(data_hash: str, data: pd.DataFrame, min_date, max_date) -> pd.DataFrame:
-    """
-    Cached function to process date aggregation for better performance.
-
-    Args:
-        data_hash: Hash of the data for cache invalidation
-        data: The filtered data from the database
-        min_date: Minimum date for filling empty dates
-        max_date: Maximum date for filling empty dates
-
-    Returns:
-        DataFrame with date and file count aggregation
-    """
-    # Use vectorized operations for better performance
-    date_and_file_count = data['file_created_at'].value_counts().to_dict()
-    fill_empty_dates(min_date, max_date, date_and_file_count)
-
-    return pd.DataFrame(
-        date_and_file_count.items(), columns=["Date", "Number of Files Uploaded"]
-    )
-
-
 def val_changed() -> None:
     """Base function that runs whenever a parameter, either date selection or a label, is changed."""
     data = st.session_state.get("data")
@@ -261,9 +211,12 @@ def val_changed() -> None:
     max_date = date_range[1]
 
     # Since data is already filtered by SQL query, we can use it directly
-    # Use cached processing for better performance
-    data_hash = str(hash(str(data.values.tobytes()) + str(min_date) + str(max_date)))
-    date_and_file_count_df = process_date_aggregation(data_hash, data, min_date, max_date)
+    # Use vectorized operations for better performance
+    date_and_file_count = data['file_created_at'].value_counts().to_dict()
+    fill_empty_dates(min_date, max_date, date_and_file_count)
+    date_and_file_count_df = pd.DataFrame(
+        date_and_file_count.items(), columns=["Date", "Number of Files Uploaded"]
+    )
     data_in_target_range = data.to_dict('records')  # Convert to list of dicts efficiently
 
     # Get the main content placeholder from session state
