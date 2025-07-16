@@ -20,16 +20,18 @@ Please see the [getting started guide](https://tetrascience.zendesk.com/hc/en-us
 
 ## Limitations
 
-- The app will query all records in `file_attribute_v1` table when first load. The filtering will happen in memory.
-- The filters are not adaptive. For example, the instrument model filter options will not shrink based on the selected instrument type.
+- The app is not optimized for performance. The performance will depend on the number of data being queried.
 
 ## Changelog
 
 ### v0.2.0
 
 - Update to use the TetraScience recommended labels as filter options and unique label options
+- Only load data within the selected date range
+- Make the filters adaptive
 - Plot graph by month by default
 - Set default time range for the date picker
+- Display all files with the current filters applied
 - Various UI improvements for better user experience
 
 ### v0.1.0

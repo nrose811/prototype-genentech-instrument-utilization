@@ -22,6 +22,7 @@ pytest = ">=6.0"
 pytest-cov = ">=3.0"
 watchdog = "^4.0.1"
 poethepoet = "^0.26.1"
+coverage = "^7.9.2"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
@@ -33,6 +34,10 @@ _check_env_file_exists.shell = "test -f .env || echo 'Warning: No .env file foun
 [tool.poe.tasks.test]
 help = "Run pytest"
 cmd = "pytest"
+
+[tool.poe.tasks.test-no-aws]
+help = "Run pytest without AWS-dependent tests (for CI/CD)"
+cmd = "pytest -m 'not requires_aws'"
 
 [tool.poe.tasks.start]
 help = "Start the streamlit app"
@@ -73,6 +78,9 @@ extend-exclude = ".*snapshots.*|.venv/"
 addopts = "-vv --cov"
 testpaths = [
     "__tests__",
+]
+markers = [
+    "requires_aws: marks tests as requiring AWS credentials (deselect with '-m \"not requires_aws\"')",
 ]
 
 [tool.coverage.run]

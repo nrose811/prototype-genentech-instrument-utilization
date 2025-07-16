@@ -10,7 +10,7 @@ from pyathena.connection import Connection
 from ts_data_app_instrument_tracking.constants import EMPTY_VALUE
 
 # The athena connection is configured through environment variables, with fallbacks to
-# hardcoded values for athena in TDP UAT, org simplo-dev.
+# hardcoded values for athena in TDP DEV, org tetra-data-general-2.
 S3_BUCKET = os.environ.get(
     "ATHENA_S3_OUTPUT_LOCATION", "ts-platform-dev-athena-results"
 )
