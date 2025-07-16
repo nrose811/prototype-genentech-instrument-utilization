@@ -1,3 +1,4 @@
+import base64
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -13,6 +14,8 @@ SERIAL_NUMBER_LABEL = RECOMMENDED_LABELS.get("instrument_serial_number")
 INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
 INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
+LOGO_IMAGE = Path(__file__).parents[1].joinpath("images/icon.png")
+ENCODED_LOGO_IMAGE = base64.b64encode(open(LOGO_IMAGE, "rb").read()).decode()
 
 
 # Utility Functions
@@ -269,6 +272,7 @@ def val_changed() -> None:
     if len(date_and_file_count_df) > 0:
         # Clear the placeholder and display the chart
         if main_content_placeholder:
+            main_content_placeholder.empty()  # Clear existing content first
             with main_content_placeholder.container():
                 build_and_display_chart_and_text_info(
                     data,
@@ -280,6 +284,7 @@ def val_changed() -> None:
     else:
         # Clear the placeholder and show no data message
         if main_content_placeholder:
+            main_content_placeholder.empty()  # Clear existing content first
             with main_content_placeholder.container():
                 st.text(
                     f"No data found in given range {str(min_date)}-{str(max_date)} with the selected parameters."
@@ -304,9 +309,19 @@ def main() -> None:
     # Store the main content container in session state so it can be accessed by val_changed
     st.session_state["main_content_placeholder"] = main_content_container
 
-    # Display app title in the header container
+    # Display app title with icon in the header container
     with header_container:
-        st.title("🔬 Instrument Tracking App")
+        # Navigate from this file to the project root, then to images/icon.png
+        html_content = f"""
+        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+            <img src="data:image/png;base64,{ENCODED_LOGO_IMAGE}" style="width: 50px; height: auto;">
+            <h1 style="margin: 0; padding: 0;">Instrument Tracking App</h1>
+        </div>
+        """
+        st.markdown(html_content, unsafe_allow_html=True)
+
+        # Add an empty line below the title
+        st.markdown("<br>", unsafe_allow_html=True)
 
     # Initialize session state for date range
     if "date" not in st.session_state:
@@ -314,6 +329,10 @@ def main() -> None:
             date.today() - timedelta(days=90),  # Default to last 90 days
             date.today(),
         )
+
+    # Initialize session state for view by month (default to True)
+    if "bymonth" not in st.session_state:
+        st.session_state["bymonth"] = True
 
     # Initialize data on first load
     if "data" not in st.session_state:
@@ -346,8 +365,7 @@ def main() -> None:
         max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
         init_data(min_date, max_date)
 
-        # Clear the loading message before displaying results
-        main_content_container.empty()
+        # Display results (val_changed will clear the loading message)
         val_changed()
 
     # Load unfiltered data for dropdown options (only once)
