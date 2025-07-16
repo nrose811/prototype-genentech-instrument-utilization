@@ -15,10 +15,75 @@ SERIAL_NUMBER_LABEL = RECOMMENDED_LABELS.get("instrument_serial_number")
 INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
 INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
-DEFAULT_PLOT_BY_MONTH = True
-DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 90
-LOGO_IMAGE = Path(__file__).parents[1].joinpath("images/icon.png")
-ENCODED_LOGO_IMAGE = base64.b64encode(open(LOGO_IMAGE, "rb").read()).decode()
+DEFAULT_PLOT_BY_MONTH = False
+DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 30
+MAX_DISPLAYED_FILES = 100  # Maximum number of files to display in the detailed table
+
+
+@st.cache_data
+def get_encoded_logo():
+    """Cache the logo encoding to avoid repeated file I/O operations."""
+    logo_path = Path(__file__).parents[1].joinpath("images/icon.png")
+    return base64.b64encode(open(logo_path, "rb").read()).decode()
+
+
+@st.cache_data
+def get_css_content():
+    """Cache CSS content to avoid repeated file I/O operations."""
+    css_file_path = Path(__file__).parent / "style.css"
+    return css_file_path.read_text()
+
+
+def show_loading_message(
+    message_type: str, date_range_days: int = None, date_range_text: str = None
+):
+    """
+    Display a standardized loading message in the main content placeholder.
+
+    Args:
+        message_type: Type of loading message ("initial", "date", "filter")
+        date_range_days: Number of days in the date range (for initial and date types)
+        date_range_text: Formatted date range string (for date type)
+    """
+    main_content_placeholder = st.session_state.get("main_content_placeholder")
+    if not main_content_placeholder:
+        return
+
+    # Common performance guidance
+    performance_info = """
+        The loading time varies based on the number of files in the selected range.
+
+        <1000 files should take just a few seconds.
+
+        10k files might take 10-30 seconds.
+
+        100k files might take couple minutes.
+    """
+
+    # Generate message based on type
+    if message_type == "initial":
+        message = f"""
+🔄 **Loading instrument tracking data for the last {date_range_days} days**
+{performance_info}
+*You can adjust the date range in the sidebar after loading.*
+        """
+    elif message_type == "date":
+        message = f"""
+🔄 **Querying data for {date_range_days} days ({date_range_text})**
+{performance_info}
+*Tip: Shorter date ranges load faster!*
+        """
+    elif message_type == "filter":
+        message = f"""
+🔄 **Updating results with current filters...**
+{performance_info}
+*Filters are applied at the database level for optimal performance.*
+        """
+    else:
+        message = "🔄 **Loading data...**"
+
+    with main_content_placeholder.container():
+        st.info(message.strip())
 
 
 # Utility Functions
@@ -64,6 +129,7 @@ def get_adaptive_dropdown_options(base_data: pd.DataFrame, target_column: str):
     filtered_data = base_data.copy()
 
     # Get current filter selections
+    current_source_type = st.session_state.get("source_type")
     current_file_category = st.session_state.get("file_category")
     current_instrument_type = st.session_state.get(INST_TYPE_LABEL)
     current_instrument_model = st.session_state.get(INST_MODEL_LABEL)
@@ -71,6 +137,11 @@ def get_adaptive_dropdown_options(base_data: pd.DataFrame, target_column: str):
     current_serial_number = st.session_state.get(SERIAL_NUMBER_LABEL)
 
     # Apply filters for all columns EXCEPT the target column
+    if target_column != "source_type" and current_source_type:
+        filtered_data = filtered_data[
+            filtered_data["source_type"] == current_source_type
+        ]
+
     if target_column != "file_category" and current_file_category:
         filtered_data = filtered_data[
             filtered_data["file_category"] == current_file_category
@@ -110,6 +181,7 @@ def requery_data(trigger_type: str = "filter") -> None:
     """
     # Get current filter values
     date_range = st.session_state.get("date")
+    source_type = st.session_state.get("source_type")
     file_category = st.session_state.get("file_category")
     instrument_type = st.session_state.get(INST_TYPE_LABEL)
     instrument_model = st.session_state.get(INST_MODEL_LABEL)
@@ -123,44 +195,17 @@ def requery_data(trigger_type: str = "filter") -> None:
     # Get the main content placeholder
     main_content_placeholder = st.session_state.get("main_content_placeholder")
 
-    # Show loading message
-    if main_content_placeholder:
-        min_date, max_date = date_range
-        date_range_days = (max_date - min_date).days
+    # Show loading message using generalized function
+    min_date, max_date = date_range
+    date_range_days = (max_date - min_date).days
 
-        # Create user-friendly loading message
-        if date_range_days <= 30:
-            time_estimate = "This should take just a few seconds."
-        elif date_range_days <= 90:
-            time_estimate = "This may take 10-30 seconds."
-        elif date_range_days <= 365:
-            time_estimate = "This may take 30-60 seconds."
-        else:
-            time_estimate = "This may take 1-2 minutes due to the large date range."
-
-        # Customize message based on trigger type
-        if trigger_type == "date":
-            date_range_text = (
-                f"{min_date.strftime('%Y-%m-%d')} to {max_date.strftime('%Y-%m-%d')}"
-            )
-            message = f"""
-            🔄 **Querying data for {date_range_days} days ({date_range_text})**
-
-            {time_estimate}
-
-            *Tip: Shorter date ranges load faster!*
-            """
-        else:  # filter
-            message = f"""
-            🔄 **Updating results with current filters...**
-
-            {time_estimate}
-
-            *Filters are applied at the database level for optimal performance.*
-            """
-
-        with main_content_placeholder.container():
-            st.info(message)
+    if trigger_type == "date":
+        date_range_text = (
+            f"{min_date.strftime('%Y-%m-%d')} to {max_date.strftime('%Y-%m-%d')}"
+        )
+        show_loading_message("date", date_range_days, date_range_text)
+    else:  # filter
+        show_loading_message("filter")
 
     # Requery with current filters
     try:
@@ -170,6 +215,7 @@ def requery_data(trigger_type: str = "filter") -> None:
         init_data(
             min_date=min_date_str,
             max_date=max_date_str,
+            source_type=source_type,
             file_category=file_category,
             instrument_type=instrument_type,
             instrument_model=instrument_model,
@@ -213,22 +259,12 @@ def val_changed() -> None:
     max_date = date_range[1]
 
     # Since data is already filtered by SQL query, we can use it directly
-    date_and_file_count = {}
-    data_in_target_range = []
-
-    for entry in data.iterrows():
-        entry_data = entry[1]
-        date = entry_data.get("file_created_at")
-        data_in_target_range.append(entry_data)
-        if date not in date_and_file_count:
-            date_and_file_count[date] = 0
-        date_and_file_count[date] += 1
-
+    # Use vectorized operations for better performance
+    date_and_file_count = data["file_created_at"].value_counts().to_dict()
     fill_empty_dates(min_date, max_date, date_and_file_count)
     date_and_file_count_df = pd.DataFrame(
         date_and_file_count.items(), columns=["Date", "Number of Files Uploaded"]
     )
-
     # Get the main content placeholder from session state
     main_content_placeholder = st.session_state.get("main_content_placeholder")
 
@@ -239,7 +275,6 @@ def val_changed() -> None:
                 build_and_display_chart_and_text_info(
                     data,
                     date_and_file_count_df,
-                    data_in_target_range,
                     max_date,
                     min_date,
                 )
@@ -255,7 +290,6 @@ def val_changed() -> None:
 def build_and_display_chart_and_text_info(
     data,
     date_and_file_count_df: pd.DataFrame,
-    data_in_target_range,
     max_date,
     min_date,
 ) -> None:
@@ -265,7 +299,6 @@ def build_and_display_chart_and_text_info(
     Args:
         data: pandas.DataFrame containing the queried data from file_info and file_attributes
         date_data_val: pandas.DataFrame containing the data for the graph
-        data_in_target_range: Array that contains the full selection of input data that was used to construct date_data_val
     """
     maximum_num_files = (
         0
@@ -274,18 +307,20 @@ def build_and_display_chart_and_text_info(
     )
     date_range = max_date - min_date
     if st.session_state.get("bymonth"):
-        months = {}
-        for date in date_and_file_count_df.iterrows():
-            date_key = date[1].get("Date")
-            date_val = date[1].get("Number of Files Uploaded")
-            month_with_leading_0 = f"0{date_key.month}"
-            month_year = f"{date_key.year}/{date_key.month if date_key.month >= 10 else month_with_leading_0}"
-            if month_year not in months:
-                months[month_year] = 0
-            months[month_year] += date_val
+        # Use vectorized operations for better performance
+        # Ensure Date column is datetime type for .dt accessor
+        if not pd.api.types.is_datetime64_any_dtype(date_and_file_count_df["Date"]):
+            date_and_file_count_df["Date"] = pd.to_datetime(
+                date_and_file_count_df["Date"]
+            )
 
-        months_val = pd.DataFrame(
-            months.items(), columns=["Month", "Number of Files Uploaded"]
+        date_and_file_count_df["Month"] = date_and_file_count_df["Date"].dt.strftime(
+            "%Y/%m"
+        )
+        months_val = (
+            date_and_file_count_df.groupby("Month")["Number of Files Uploaded"]
+            .sum()
+            .reset_index()
         )
         maximum_num_files = (
             0
@@ -334,9 +369,8 @@ def build_and_display_chart_and_text_info(
         )
     file_count = sum(date_and_file_count_df.get("Number of Files Uploaded"))
 
-    dataframe_in_target_range = pd.DataFrame(
-        data_in_target_range, columns=data.columns.values.tolist()
-    )
+    # Use the original data directly instead of recreating DataFrame
+    dataframe_in_target_range = data
 
     if maximum_num_files > 0:
         st.altair_chart(altair_chart, use_container_width=True)
@@ -383,10 +417,25 @@ def build_and_display_chart_and_text_info(
         border=True,
     )
 
+    # For performance, only display top N most recent files
     unique_instruments_details_df = dataframe_in_target_range.replace(EMPTY_VALUE, "")
-    unique_instruments_details_df = unique_instruments_details_df.sort_values(
-        by="file_created_at", ascending=False
-    ).reset_index(drop=True)
+    unique_instruments_details_df = (
+        unique_instruments_details_df.sort_values(by="file_created_at", ascending=False)
+        .head(MAX_DISPLAYED_FILES)  # Limit to top N most recent files
+        .reset_index(drop=True)
+    )
+
+    # Show user-friendly message about data limitation
+    total_files = len(dataframe_in_target_range)
+    if total_files > MAX_DISPLAYED_FILES:
+        message = f"""
+            **Performance Optimization**: For faster loading, we're showing the {MAX_DISPLAYED_FILES} most recent files out of {total_files} total files in the table below. All {total_files} files are included in the charts and metrics above. \n
+💡**Tip**: Use filters to narrow down results if you need to see specific files.
+        """
+        st.info(message.strip())
+    else:
+        st.info(f"📋 Showing all {total_files} files that match your current filters.")
+
     st.dataframe(unique_instruments_details_df)
 
 
@@ -395,9 +444,8 @@ def main() -> None:
     """The main function of the streamlit app."""
     st.set_page_config(page_title="Instrument Tracking App", layout="wide")
 
-    # Set styles from CSS file to better match TDP
-    css_file_path = Path(__file__).parent / "style.css"
-    css_content = css_file_path.read_text()
+    # Set styles from CSS file to better match TDP (cached)
+    css_content = get_css_content()
     st.html(f"<style>{css_content}/style>")
 
     # Create containers for different sections
@@ -417,9 +465,10 @@ def main() -> None:
     # Display app title with icon in the header container
     with header_container:
         # Navigate from this file to the project root, then to images/icon.png
+        encoded_logo = get_encoded_logo()
         html_content = f"""
         <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-            <img src="data:image/png;base64,{ENCODED_LOGO_IMAGE}" style="width: 50px; height: auto;">
+            <img src="data:image/png;base64,{encoded_logo}" style="width: 50px; height: auto;">
             <h1 style="margin: 0; padding: 0;">Instrument Tracking App</h1>
         </div>
         """
@@ -439,43 +488,21 @@ def main() -> None:
         )
 
         # Show initial loading message using the placeholder
-        date_range_days = DEFAULT_RELATIVE_DAY_BEFORE_TODAY
-        if date_range_days <= 30:
-            time_estimate = "This should take just a few seconds."
-        elif date_range_days <= 90:
-            time_estimate = "This may take 10-30 seconds."
-        else:
-            time_estimate = "This may take 30-60 seconds."
-
-        with st.session_state["main_content_placeholder"].container():
-            st.info(
-                f"""
-            🔄 **Loading instrument tracking data for the last {date_range_days} days**
-
-            {time_estimate}
-
-            *You can adjust the date range in the sidebar after loading.*
-            """
-            )
+        # Show initial loading message using generalized function
+        show_loading_message("initial", DEFAULT_RELATIVE_DAY_BEFORE_TODAY)
 
         # Pass both min and max dates to init_data for optimized querying
         min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
         max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
         init_data(min_date, max_date)
 
+        # Use the same data for dropdown options to avoid duplicate loading
+        st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
+
         # Clear the loading message before displaying results
         main_content_container.empty()
         val_changed()
 
-    # Load unfiltered data for dropdown options (only once)
-    if "dropdown_options_data" not in st.session_state:
-        min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
-        max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
-        # Load data without any filters for dropdown options
-        init_data(min_date, max_date)
-        st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
-
-    data = st.session_state.get("data")
     dropdown_data = st.session_state.get("dropdown_options_data")
 
     # The rest of the main content will appear in the main content container
@@ -501,6 +528,15 @@ def main() -> None:
             help=("File creation date"),
             on_change=date_range_changed,
             key="date",
+        )
+        st.selectbox(
+            label="Source Type",
+            help="The source system or method that generated the file",
+            on_change=filter_changed,
+            key="source_type",
+            options=get_adaptive_dropdown_options(dropdown_data, "source_type"),
+            index=None,
+            placeholder="Select a source type",
         )
         st.selectbox(
             label="File Category",
