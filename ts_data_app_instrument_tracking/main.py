@@ -15,8 +15,9 @@ SERIAL_NUMBER_LABEL = RECOMMENDED_LABELS.get("instrument_serial_number")
 INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
 INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
-DEFAULT_PLOT_BY_MONTH = True
+DEFAULT_PLOT_BY_MONTH = False
 DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 90
+MAX_DISPLAYED_FILES = 100  # Maximum number of files to display in the detailed table
 
 
 @st.cache_data
@@ -31,6 +32,58 @@ def get_css_content():
     """Cache CSS content to avoid repeated file I/O operations."""
     css_file_path = Path(__file__).parent / "style.css"
     return css_file_path.read_text()
+
+
+def show_loading_message(
+    message_type: str, date_range_days: int = None, date_range_text: str = None
+):
+    """
+    Display a standardized loading message in the main content placeholder.
+
+    Args:
+        message_type: Type of loading message ("initial", "date", "filter")
+        date_range_days: Number of days in the date range (for initial and date types)
+        date_range_text: Formatted date range string (for date type)
+    """
+    main_content_placeholder = st.session_state.get("main_content_placeholder")
+    if not main_content_placeholder:
+        return
+
+    # Common performance guidance
+    performance_info = """
+        The loading time varies based on the number of files in the selected range.
+
+        <1000 files should take just a few seconds.
+
+        10k files might take 10-30 seconds.
+
+        100k files might take couple minutes.
+    """
+
+    # Generate message based on type
+    if message_type == "initial":
+        message = f"""
+🔄 **Loading instrument tracking data for the last {date_range_days} days**
+{performance_info}
+*You can adjust the date range in the sidebar after loading.*
+        """
+    elif message_type == "date":
+        message = f"""
+🔄 **Querying data for {date_range_days} days ({date_range_text})**
+{performance_info}
+*Tip: Shorter date ranges load faster!*
+        """
+    elif message_type == "filter":
+        message = f"""
+🔄 **Updating results with current filters...**
+{performance_info}
+*Filters are applied at the database level for optimal performance.*
+        """
+    else:
+        message = "🔄 **Loading data...**"
+
+    with main_content_placeholder.container():
+        st.info(message.strip())
 
 
 # Utility Functions
@@ -135,44 +188,17 @@ def requery_data(trigger_type: str = "filter") -> None:
     # Get the main content placeholder
     main_content_placeholder = st.session_state.get("main_content_placeholder")
 
-    # Show loading message
-    if main_content_placeholder:
-        min_date, max_date = date_range
-        date_range_days = (max_date - min_date).days
+    # Show loading message using generalized function
+    min_date, max_date = date_range
+    date_range_days = (max_date - min_date).days
 
-        # Create user-friendly loading message
-        if date_range_days <= 30:
-            time_estimate = "This should take just a few seconds."
-        elif date_range_days <= 90:
-            time_estimate = "This may take 10-30 seconds."
-        elif date_range_days <= 365:
-            time_estimate = "This may take 30-60 seconds."
-        else:
-            time_estimate = "This may take 1-2 minutes due to the large date range."
-
-        # Customize message based on trigger type
-        if trigger_type == "date":
-            date_range_text = (
-                f"{min_date.strftime('%Y-%m-%d')} to {max_date.strftime('%Y-%m-%d')}"
-            )
-            message = f"""
-            🔄 **Querying data for {date_range_days} days ({date_range_text})**
-
-            {time_estimate}
-
-            *Tip: Shorter date ranges load faster!*
-            """
-        else:  # filter
-            message = f"""
-            🔄 **Updating results with current filters...**
-
-            {time_estimate}
-
-            *Filters are applied at the database level for optimal performance.*
-            """
-
-        with main_content_placeholder.container():
-            st.info(message)
+    if trigger_type == "date":
+        date_range_text = (
+            f"{min_date.strftime('%Y-%m-%d')} to {max_date.strftime('%Y-%m-%d')}"
+        )
+        show_loading_message("date", date_range_days, date_range_text)
+    else:  # filter
+        show_loading_message("filter")
 
     # Requery with current filters
     try:
@@ -276,7 +302,9 @@ def build_and_display_chart_and_text_info(
         # Use vectorized operations for better performance
         # Ensure Date column is datetime type for .dt accessor
         if not pd.api.types.is_datetime64_any_dtype(date_and_file_count_df["Date"]):
-            date_and_file_count_df["Date"] = pd.to_datetime(date_and_file_count_df["Date"])
+            date_and_file_count_df["Date"] = pd.to_datetime(
+                date_and_file_count_df["Date"]
+            )
 
         date_and_file_count_df["Month"] = date_and_file_count_df["Date"].dt.strftime(
             "%Y/%m"
@@ -381,10 +409,25 @@ def build_and_display_chart_and_text_info(
         border=True,
     )
 
+    # For performance, only display top N most recent files
     unique_instruments_details_df = dataframe_in_target_range.replace(EMPTY_VALUE, "")
-    unique_instruments_details_df = unique_instruments_details_df.sort_values(
-        by="file_created_at", ascending=False
-    ).reset_index(drop=True)
+    unique_instruments_details_df = (
+        unique_instruments_details_df.sort_values(by="file_created_at", ascending=False)
+        .head(MAX_DISPLAYED_FILES)  # Limit to top N most recent files
+        .reset_index(drop=True)
+    )
+
+    # Show user-friendly message about data limitation
+    total_files = len(dataframe_in_target_range)
+    if total_files > MAX_DISPLAYED_FILES:
+        message = f"""
+            **Performance Optimization**: For faster loading, we're showing the {MAX_DISPLAYED_FILES} most recent files out of {total_files} total files in the table below. All {total_files} files are included in the charts and metrics above. \n
+💡**Tip**: Use filters to narrow down results if you need to see specific files.
+        """
+        st.info(message.strip())
+    else:
+        st.info(f"📋 Showing all {total_files} files that match your current filters.")
+
     st.dataframe(unique_instruments_details_df)
 
 
@@ -437,24 +480,8 @@ def main() -> None:
         )
 
         # Show initial loading message using the placeholder
-        date_range_days = DEFAULT_RELATIVE_DAY_BEFORE_TODAY
-        if date_range_days <= 30:
-            time_estimate = "This should take just a few seconds."
-        elif date_range_days <= 90:
-            time_estimate = "This may take 10-30 seconds."
-        else:
-            time_estimate = "This may take 30-60 seconds."
-
-        with st.session_state["main_content_placeholder"].container():
-            st.info(
-                f"""
-            🔄 **Loading instrument tracking data for the last {date_range_days} days**
-
-            {time_estimate}
-
-            *You can adjust the date range in the sidebar after loading.*
-            """
-            )
+        # Show initial loading message using generalized function
+        show_loading_message("initial", DEFAULT_RELATIVE_DAY_BEFORE_TODAY)
 
         # Pass both min and max dates to init_data for optimized querying
         min_date = st.session_state["date"][0].strftime("%Y-%m-%d")

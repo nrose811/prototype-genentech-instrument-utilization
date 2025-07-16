@@ -57,9 +57,7 @@ def test_build_and_display_chart():
 
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(
-        data, date_data_val, max_date, min_date
-    )
+    build_and_display_chart_and_text_info(data, date_data_val, max_date, min_date)
 
     # Assert
     # No assertion, just testing that no error ocurred.
@@ -88,9 +86,7 @@ def test_build_and_display_chart_all_labels():
 
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(
-        data, date_data_val, max_date, min_date
-    )
+    build_and_display_chart_and_text_info(data, date_data_val, max_date, min_date)
 
     # Assert
     # No assertion, just testing that no error ocurred.
@@ -119,9 +115,7 @@ def test_build_and_display_chart_by_month():
 
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(
-        data, date_data_val, max_date, min_date
-    )
+    build_and_display_chart_and_text_info(data, date_data_val, max_date, min_date)
 
     # Assert
     # No assertion, just testing that no error ocurred.
@@ -140,9 +134,7 @@ def test_build_and_display_chart_no_data():
 
     min_date, max_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(
-        data, date_data_val, max_date, min_date
-    )
+    build_and_display_chart_and_text_info(data, date_data_val, max_date, min_date)
 
     # Assert
     # No assertion, just testing that no error ocurred.
@@ -161,9 +153,7 @@ def test_build_and_display_chart_no_data_by_month():
 
     max_date, min_date = (date(2024, 6, 23), date(2024, 11, 23))
     # Act
-    build_and_display_chart_and_text_info(
-        data, date_data_val, max_date, min_date
-    )
+    build_and_display_chart_and_text_info(data, date_data_val, max_date, min_date)
 
     # Assert
     # No assertion, just testing that no error ocurred.
