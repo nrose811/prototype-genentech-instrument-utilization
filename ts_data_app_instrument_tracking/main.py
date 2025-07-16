@@ -214,12 +214,14 @@ def val_changed() -> None:
 
     # Since data is already filtered by SQL query, we can use it directly
     # Use vectorized operations for better performance
-    date_and_file_count = data['file_created_at'].value_counts().to_dict()
+    date_and_file_count = data["file_created_at"].value_counts().to_dict()
     fill_empty_dates(min_date, max_date, date_and_file_count)
     date_and_file_count_df = pd.DataFrame(
         date_and_file_count.items(), columns=["Date", "Number of Files Uploaded"]
     )
-    data_in_target_range = data.to_dict('records')  # Convert to list of dicts efficiently
+    data_in_target_range = data.to_dict(
+        "records"
+    )  # Convert to list of dicts efficiently
 
     # Get the main content placeholder from session state
     main_content_placeholder = st.session_state.get("main_content_placeholder")
