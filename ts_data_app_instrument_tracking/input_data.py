@@ -90,16 +90,22 @@ def init_data(
         files("ts_data_app_instrument_tracking").joinpath("query.sql").read_text()
     )
 
+    # Convert EMPTY_VALUE back to empty string for SQL query
+    # This ensures that when users select "__empty__" from dropdowns,
+    # it matches the COALESCE(column, '') = '' conditions in the SQL
+    def convert_empty_value(value):
+        return "" if value == EMPTY_VALUE else value
+
     # Build parameters dictionary
     params = {
         "min_date": min_date,
         "max_date": max_date,
-        "source_type": source_type,
-        "file_category": file_category,
-        "instrument_type": instrument_type,
-        "instrument_model": instrument_model,
-        "instrument_name": instrument_name,
-        "serial_number": serial_number,
+        "source_type": convert_empty_value(source_type),
+        "file_category": convert_empty_value(file_category),
+        "instrument_type": convert_empty_value(instrument_type),
+        "instrument_model": convert_empty_value(instrument_model),
+        "instrument_name": convert_empty_value(instrument_name),
+        "serial_number": convert_empty_value(serial_number),
     }
 
     data = query_athena(sql_query, params)
