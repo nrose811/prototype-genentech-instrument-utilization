@@ -62,6 +62,13 @@ def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
     return table
 
 
+# Convert EMPTY_VALUE back to empty string for SQL query
+# This ensures that when users select "__empty__" from dropdowns,
+# it matches the COALESCE(column, '') = '' conditions in the SQL
+def convert_empty_value(value):
+    return "" if value == EMPTY_VALUE or value is None else value
+
+
 def init_data(
     min_date: str = None,
     max_date: str = None,
@@ -89,12 +96,6 @@ def init_data(
     sql_query = (
         files("ts_data_app_instrument_tracking").joinpath("query.sql").read_text()
     )
-
-    # Convert EMPTY_VALUE back to empty string for SQL query
-    # This ensures that when users select "__empty__" from dropdowns,
-    # it matches the COALESCE(column, '') = '' conditions in the SQL
-    def convert_empty_value(value):
-        return "" if value == EMPTY_VALUE else value
 
     # Build parameters dictionary
     params = {
