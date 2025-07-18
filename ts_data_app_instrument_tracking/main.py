@@ -339,7 +339,7 @@ def build_and_display_chart_and_text_info(
                     axis=(
                         (alt.Axis(tickCount=maximum_num_files))
                         if maximum_num_files <= 10
-                        else None
+                        else alt.Axis()  # Show default y-axis when > 10 files
                         # There is currently a bug in altair that breaks the "tickMinStep" parameter
                         # If that bug is ever fixed, replace this logic with tickMinStep = 1
                     ),
@@ -360,7 +360,7 @@ def build_and_display_chart_and_text_info(
                     axis=(
                         (alt.Axis(tickCount=maximum_num_files))
                         if maximum_num_files <= 10
-                        else None
+                        else alt.Axis()  # Show default y-axis when > 10 files
                         # There is currently a bug in altair that breaks the "tickMinStep" parameter
                         # If that bug is ever fixed, replace this logic with tickMinStep = 1
                     ),
