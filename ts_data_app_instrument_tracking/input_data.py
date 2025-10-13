@@ -71,6 +71,7 @@ def init_data(
     instrument_model: str = None,
     instrument_name: str = None,
     serial_number: str = None,
+    identifier: str = None,
 ) -> None:
     """Query Athena and initialize the returned data into Streamlit
 
@@ -85,6 +86,7 @@ def init_data(
         instrument_model: Optional instrument model filter
         instrument_name: Optional instrument name filter
         serial_number: Optional serial number filter
+        identifier: Optional instrument identifier filter
     """
     sql_query = (
         files("ts_data_app_instrument_tracking").joinpath("query.sql").read_text()
@@ -106,6 +108,7 @@ def init_data(
         "instrument_model": convert_empty_value(instrument_model),
         "instrument_name": convert_empty_value(instrument_name),
         "serial_number": convert_empty_value(serial_number),
+        "identifier": convert_empty_value(identifier),
     }
 
     data = query_athena(sql_query, params)

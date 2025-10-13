@@ -15,6 +15,7 @@ SERIAL_NUMBER_LABEL = RECOMMENDED_LABELS.get("instrument_serial_number")
 INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
 INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
+INST_IDENTIFIER_LABEL = RECOMMENDED_LABELS.get("instrument_identifier")
 
 dummy_data = pd.read_csv("__tests__/data/3f90147d-6534-40f0-96c5-f0d7a924f3a9.csv")
 dummy_data["file_created_at"] = dummy_data["file_created_at"].apply(
@@ -42,6 +43,7 @@ def test_build_and_display_chart():
     st.session_state[INST_TYPE_LABEL] = None
     st.session_state[INST_MODEL_LABEL] = None
     st.session_state[INST_NAME_LABEL] = None
+    st.session_state[INST_IDENTIFIER_LABEL] = None
     data = dummy_data
     date_data_val = pd.DataFrame(
         [
@@ -71,6 +73,7 @@ def test_build_and_display_chart_all_labels():
     st.session_state[INST_TYPE_LABEL] = "instrument_type"
     st.session_state[INST_MODEL_LABEL] = "instrument_model"
     st.session_state[INST_NAME_LABEL] = "instrument_name"
+    st.session_state[INST_IDENTIFIER_LABEL] = "instrument_identifier"
     data = dummy_data
     date_data_val = pd.DataFrame(
         [
@@ -100,6 +103,7 @@ def test_build_and_display_chart_by_month():
     st.session_state[INST_TYPE_LABEL] = None
     st.session_state[INST_MODEL_LABEL] = None
     st.session_state[INST_NAME_LABEL] = None
+    st.session_state[INST_IDENTIFIER_LABEL] = None
     data = dummy_data
     date_data_val = pd.DataFrame(
         [
@@ -129,6 +133,7 @@ def test_build_and_display_chart_no_data():
     st.session_state[INST_TYPE_LABEL] = None
     st.session_state[INST_MODEL_LABEL] = None
     st.session_state[INST_NAME_LABEL] = None
+    st.session_state[INST_IDENTIFIER_LABEL] = None
     data = dummy_data
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
 
@@ -148,6 +153,7 @@ def test_build_and_display_chart_no_data_by_month():
     st.session_state[INST_TYPE_LABEL] = None
     st.session_state[INST_MODEL_LABEL] = None
     st.session_state[INST_NAME_LABEL] = None
+    st.session_state[INST_IDENTIFIER_LABEL] = None
     data = dummy_data
     date_data_val = pd.DataFrame([], columns=["Date", "Number of Files Uploaded"])
 
@@ -167,6 +173,7 @@ def test_val_changed():
     st.session_state[INST_TYPE_LABEL] = None
     st.session_state[INST_MODEL_LABEL] = None
     st.session_state[INST_NAME_LABEL] = None
+    st.session_state[INST_IDENTIFIER_LABEL] = None
     st.session_state["data"] = dummy_data
     st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
     # Create a mock container and store it in session state
@@ -186,6 +193,7 @@ def test_val_changed_only_one_date():
     st.session_state[INST_TYPE_LABEL] = None
     st.session_state[INST_MODEL_LABEL] = None
     st.session_state[INST_NAME_LABEL] = None
+    st.session_state[INST_IDENTIFIER_LABEL] = None
     st.session_state["data"] = dummy_data
     st.session_state["date"] = tuple([date(2024, 6, 23)])
     # Create a mock container and store it in session state
@@ -205,6 +213,7 @@ def test_val_changed_no_values_in_target_range():
     st.session_state[INST_TYPE_LABEL] = None
     st.session_state[INST_MODEL_LABEL] = None
     st.session_state[INST_NAME_LABEL] = None
+    st.session_state[INST_IDENTIFIER_LABEL] = None
     st.session_state["data"] = dummy_data
     st.session_state["date"] = (date(2022, 6, 23), date(2022, 11, 23))
     # Create a mock container and store it in session state
@@ -268,6 +277,7 @@ def test_main_with_labels(mocker):
     st.session_state[INST_TYPE_LABEL] = "test_type"
     st.session_state[INST_MODEL_LABEL] = "ab"
     st.session_state[INST_NAME_LABEL] = "test_machine"
+    st.session_state[INST_IDENTIFIER_LABEL] = "TEST-ID-001"
 
     # Mock database calls to avoid requiring AWS credentials
     mocker.patch(
@@ -315,5 +325,29 @@ def test_date_range_changed(mocker):
         instrument_model=None,
         instrument_name=None,
         serial_number=None,
+        identifier=None,
     )
     mock_val_changed.assert_called_once()
+
+
+def test_main_with_instrument_identifier(mocker):
+    """Test Main when instrument_identifier has a value"""
+    # Arrange
+    for key in st.session_state.keys():
+        del st.session_state[key]
+    st.session_state["bymonth"] = False
+    st.session_state["date"] = (date(2024, 6, 23), date(2024, 11, 23))
+    st.session_state["data"] = dummy_data
+    st.session_state[INST_IDENTIFIER_LABEL] = "TEST-ID-001"
+
+    # Mock database calls to avoid requiring AWS credentials
+    mocker.patch(
+        "ts_data_app_instrument_tracking.input_data.query_athena",
+        return_value=dumy_data_from_query,
+    )
+
+    # Act
+    main()
+
+    # Assert
+    # No assertion, just testing that no error occurred.
