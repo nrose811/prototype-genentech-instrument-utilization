@@ -2,7 +2,7 @@
 
 ## Version <!-- omit in toc -->
 
-v0.2.0
+v0.2.1
 
 ## Table of Contents <!-- omit in toc -->
 
