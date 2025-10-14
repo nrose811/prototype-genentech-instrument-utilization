@@ -24,6 +24,10 @@ Please see the [getting started guide](https://tetrascience.zendesk.com/hc/en-us
 
 ## Changelog
 
+### v0.2.1
+
+- Adds support for instrument_identifier as a label for instrument identification, similar to the existing instrument_serial_number and instrument_name options
+
 ### v0.2.0
 
 - Update to use the TetraScience recommended labels as filter options and unique label options
