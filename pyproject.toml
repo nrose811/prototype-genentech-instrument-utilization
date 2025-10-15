@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "ts-data-app-instrument-tracking"
-version = "0.2.0"
+version = "0.2.1"
 description = "A data app to visualize the number of unique instruments and the number of files uploaded in a given time period."
 authors = ["TetraScience"]
 

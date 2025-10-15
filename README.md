@@ -2,7 +2,7 @@
 
 ## Version <!-- omit in toc -->
 
-v0.2.0
+v0.2.1
 
 ## Table of Contents <!-- omit in toc -->
 
@@ -23,6 +23,10 @@ Please see the [getting started guide](https://tetrascience.zendesk.com/hc/en-us
 - The app is not optimized for performance. The performance will depend on the number of data being queried.
 
 ## Changelog
+
+### v0.2.1
+
+- Adds support for instrument_identifier as a label for instrument identification, similar to the existing instrument_serial_number and instrument_name options
 
 ### v0.2.0
 

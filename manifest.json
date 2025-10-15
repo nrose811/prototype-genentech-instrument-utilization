@@ -3,7 +3,7 @@
   "description": "A data app to visualize the number of unique instruments and the number of files uploaded in a given time period.",
   "namespace": "common",
   "slug": "instrument-tracking",
-  "version": "v0.2.0",
+  "version": "v0.2.1",
   "icon": "images/icon.png",
   "type": "connector",
   "labels": [

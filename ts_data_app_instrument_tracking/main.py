@@ -15,6 +15,7 @@ SERIAL_NUMBER_LABEL = RECOMMENDED_LABELS.get("instrument_serial_number")
 INST_MODEL_LABEL = RECOMMENDED_LABELS.get("instrument_model")
 INST_NAME_LABEL = RECOMMENDED_LABELS.get("instrument_name")
 INST_TYPE_LABEL = RECOMMENDED_LABELS.get("instrument_type")
+INST_IDENTIFIER_LABEL = RECOMMENDED_LABELS.get("instrument_identifier")
 DEFAULT_PLOT_BY_MONTH = False
 DEFAULT_RELATIVE_DAY_BEFORE_TODAY = 30
 MAX_DISPLAYED_FILES = 100  # Maximum number of files to display in the detailed table
@@ -135,6 +136,7 @@ def get_adaptive_dropdown_options(base_data: pd.DataFrame, target_column: str):
     current_instrument_model = st.session_state.get(INST_MODEL_LABEL)
     current_instrument_name = st.session_state.get(INST_NAME_LABEL)
     current_serial_number = st.session_state.get(SERIAL_NUMBER_LABEL)
+    current_identifier = st.session_state.get(INST_IDENTIFIER_LABEL)
 
     # Apply filters for all columns EXCEPT the target column
     if target_column != "source_type" and current_source_type:
@@ -167,6 +169,11 @@ def get_adaptive_dropdown_options(base_data: pd.DataFrame, target_column: str):
             filtered_data[SERIAL_NUMBER_LABEL] == current_serial_number
         ]
 
+    if target_column != INST_IDENTIFIER_LABEL and current_identifier:
+        filtered_data = filtered_data[
+            filtered_data[INST_IDENTIFIER_LABEL] == current_identifier
+        ]
+
     # Get unique values for the target column from the filtered data
     return get_deduplicated_data_in_a_column(filtered_data, target_column)
 
@@ -187,6 +194,7 @@ def requery_data(trigger_type: str = "filter") -> None:
     instrument_model = st.session_state.get(INST_MODEL_LABEL)
     instrument_name = st.session_state.get(INST_NAME_LABEL)
     serial_number = st.session_state.get(SERIAL_NUMBER_LABEL)
+    identifier = st.session_state.get(INST_IDENTIFIER_LABEL)
 
     # Check if we have a valid date range
     if not date_range or len(date_range) != 2:
@@ -221,6 +229,7 @@ def requery_data(trigger_type: str = "filter") -> None:
             instrument_model=instrument_model,
             instrument_name=instrument_name,
             serial_number=serial_number,
+            identifier=identifier,
         )
 
         # Update dropdown options data when date range changes
@@ -517,7 +526,7 @@ def main() -> None:
             help="The selected label should have values unique per instrument.",
             on_change=val_changed,
             key="unique_label",
-            options=[SERIAL_NUMBER_LABEL, INST_NAME_LABEL],
+            options=[SERIAL_NUMBER_LABEL, INST_NAME_LABEL, INST_IDENTIFIER_LABEL],
             index=None,
             placeholder="Select a label",
         )
@@ -590,6 +599,15 @@ def main() -> None:
             options=get_adaptive_dropdown_options(dropdown_data, SERIAL_NUMBER_LABEL),
             index=None,
             placeholder="Select a instrument serial number",
+        )
+        st.selectbox(
+            label="Instrument Identifier",
+            help="Unique identifier for the instrument",
+            on_change=filter_changed,
+            key=INST_IDENTIFIER_LABEL,
+            options=get_adaptive_dropdown_options(dropdown_data, INST_IDENTIFIER_LABEL),
+            index=None,
+            placeholder="Select an instrument identifier",
         )
         st.toggle(
             label="View By Month",
