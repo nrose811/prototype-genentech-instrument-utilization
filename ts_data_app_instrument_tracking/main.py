@@ -505,7 +505,7 @@ def main() -> None:
         st.button(
             label="Load Data",
             help="Load instrument tracking data for selected date range and filters.",
-            on_click=lambda: manual_load_data(),
+            on_click=manual_load_data,
             key="load_data_btn",
         )
 
