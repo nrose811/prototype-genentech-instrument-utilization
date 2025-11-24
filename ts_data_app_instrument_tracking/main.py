@@ -518,7 +518,11 @@ def manual_load_data():
     min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
     max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
     show_loading_message("initial", get_selected_date_range_days())
-    init_data(min_date, max_date)
+    try:
+        init_data(min_date, max_date)
+    except Exception as e:
+        st.error(f"Error loading data: {e}")
+        return
     st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
     val_changed()
 
