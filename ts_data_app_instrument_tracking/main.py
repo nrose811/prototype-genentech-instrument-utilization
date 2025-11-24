@@ -509,11 +509,15 @@ def main() -> None:
             key="load_data_btn",
         )
 
+def get_selected_date_range_days():
+    """Return the number of days in the selected date range from session state."""
+    return (st.session_state["date"][1] - st.session_state["date"][0]).days
+
 def manual_load_data():
-    """Manually load instrument tracking data for the selected date range and filters."""
+    # Manual data loading for when auto-load is disabled
     min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
     max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
-    show_loading_message("initial", (st.session_state["date"][1] - st.session_state["date"][0]).days)
+    show_loading_message("initial", get_selected_date_range_days())
     init_data(min_date, max_date)
     st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
     val_changed()
