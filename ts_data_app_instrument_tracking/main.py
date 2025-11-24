@@ -496,7 +496,7 @@ def main() -> None:
         )
         st.session_state["data"] = pd.DataFrame()
         st.session_state["dropdown_options_data"] = pd.DataFrame()
-        show_loading_message("initial", 0)
+        # No loading message needed during initialization
 
     dropdown_data = st.session_state.get("dropdown_options_data")
 
