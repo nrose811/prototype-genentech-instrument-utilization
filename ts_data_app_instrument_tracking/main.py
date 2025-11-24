@@ -510,7 +510,7 @@ def main() -> None:
         )
 
 def manual_load_data():
-    # Manual data loading for when auto-load is disabled
+    """Manually load instrument tracking data for the selected date range and filters."""
     min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
     max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
     show_loading_message("initial", (st.session_state["date"][1] - st.session_state["date"][0]).days)
