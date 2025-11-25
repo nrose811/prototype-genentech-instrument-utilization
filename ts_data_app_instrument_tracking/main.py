@@ -232,8 +232,8 @@ def requery_data(trigger_type: str = "filter") -> None:
             identifier=identifier,
         )
 
-        # Update dropdown options data when date range changes
-        if trigger_type == "date":
+        # Update dropdown options data when date range changes or on first load
+        if trigger_type == "date" or "dropdown_options_data" not in st.session_state:
             st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
 
         # Update the display with new data
@@ -489,28 +489,32 @@ def main() -> None:
     # Initialize session state and data
     if "bymonth" not in st.session_state:
         st.session_state["bymonth"] = DEFAULT_PLOT_BY_MONTH
-    if "data" not in st.session_state:
-        # Set the default date range first
+
+    # Set the default date range if not already set
+    if "date" not in st.session_state:
         st.session_state["date"] = (
             date.today() - timedelta(days=DEFAULT_RELATIVE_DAY_BEFORE_TODAY),
             date.today(),
         )
 
-        # Show initial loading message using the placeholder
-        # Show initial loading message using generalized function
-        show_loading_message("initial", DEFAULT_RELATIVE_DAY_BEFORE_TODAY)
+    # Show welcome message if data hasn't been loaded yet
+    if "data" not in st.session_state:
+        main_content_placeholder = st.session_state.get("main_content_placeholder")
+        if main_content_placeholder:
+            with main_content_placeholder.container():
+                st.info(
+                    """
+👋 **Welcome to the Instrument Tracking App!**
 
-        # Pass both min and max dates to init_data for optimized querying
-        min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
-        max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
-        init_data(min_date, max_date)
+To get started, please select one or more filter conditions from the sidebar:
+- **Date Range**: Choose the time period you want to analyze
+- **Source Type**: Filter by data source
+- **File Category**: Filter by file type
+- **Instrument filters**: Filter by type, model, name, serial number, or identifier
 
-        # Use the same data for dropdown options to avoid duplicate loading
-        st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
-
-        # Clear the loading message before displaying results
-        main_content_container.empty()
-        val_changed()
+Once you've selected your filters, the app will load and display the relevant data.
+                """.strip()
+                )
 
     dropdown_data = st.session_state.get("dropdown_options_data")
 
