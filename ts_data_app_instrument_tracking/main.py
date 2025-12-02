@@ -515,34 +515,7 @@ Once you've selected your filters, the app will load and display the relevant da
                 )
     dropdown_data = st.session_state.get("dropdown_options_data")
 
-    # Always show Load Data button by default
-    with main_content_container:
-        st.button(
-            label="Load Data",
-            help="Load instrument tracking data for selected date range and filters.",
-            on_click=manual_load_data,
-            key="load_data_btn",
-        )
-
-
-def get_selected_date_range_days():
-    """Return the number of days in the selected date range from session state."""
-    return (st.session_state["date"][1] - st.session_state["date"][0]).days
-
-
-def manual_load_data():
-    # Manual data loading for when auto-load is disabled
-    min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
-    max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
-    show_loading_message("initial", get_selected_date_range_days())
-    try:
-        init_data(min_date, max_date)
-    except Exception as e:
-        st.error(f"Error loading data: {e}")
-        return
-    st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
-    val_changed()
-
+    # Create sidebar navigation - always visible
     with st.sidebar:
         st.header("Define Uniqueness")
         st.selectbox(
@@ -638,3 +611,31 @@ def manual_load_data():
             on_change=val_changed,
             key="bymonth",
         )
+
+    # Always show Load Data button by default
+    with main_content_container:
+        st.button(
+            label="Load Data",
+            help="Load instrument tracking data for selected date range and filters.",
+            on_click=manual_load_data,
+            key="load_data_btn",
+        )
+
+
+def get_selected_date_range_days():
+    """Return the number of days in the selected date range from session state."""
+    return (st.session_state["date"][1] - st.session_state["date"][0]).days
+
+
+def manual_load_data():
+    """Manual data loading for when auto-load is disabled."""
+    min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
+    max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
+    show_loading_message("initial", get_selected_date_range_days())
+    try:
+        init_data(min_date, max_date)
+    except Exception as e:
+        st.error(f"Error loading data: {e}")
+        return
+    st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
+    val_changed()
