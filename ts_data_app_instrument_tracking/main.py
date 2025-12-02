@@ -509,9 +509,11 @@ def main() -> None:
             key="load_data_btn",
         )
 
+
 def get_selected_date_range_days():
     """Return the number of days in the selected date range from session state."""
     return (st.session_state["date"][1] - st.session_state["date"][0]).days
+
 
 def manual_load_data():
     # Manual data loading for when auto-load is disabled
