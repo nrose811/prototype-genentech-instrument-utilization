@@ -267,6 +267,19 @@ def val_changed() -> None:
     min_date = date_range[0]
     max_date = date_range[1]
 
+    # Get the main content placeholder from session state
+    main_content_placeholder = st.session_state.get("main_content_placeholder")
+
+    # Check if data is empty or file_created_at column doesn't exist
+    if data is None or data.empty or "file_created_at" not in data.columns:
+        # Clear the placeholder and show no data message
+        if main_content_placeholder:
+            with main_content_placeholder.container():
+                st.text(
+                    f"No data found in given range {str(min_date)}-{str(max_date)} with the selected parameters."
+                )
+        return
+
     # Since data is already filtered by SQL query, we can use it directly
     # Use vectorized operations for better performance
     date_and_file_count = data["file_created_at"].value_counts().to_dict()
@@ -274,8 +287,6 @@ def val_changed() -> None:
     date_and_file_count_df = pd.DataFrame(
         date_and_file_count.items(), columns=["Date", "Number of Files Uploaded"]
     )
-    # Get the main content placeholder from session state
-    main_content_placeholder = st.session_state.get("main_content_placeholder")
 
     if len(date_and_file_count_df) > 0:
         # Clear the placeholder and display the chart
@@ -612,14 +623,27 @@ Once you've selected your filters, the app will load and display the relevant da
             key="bymonth",
         )
 
-    # Always show Load Data button by default
-    with main_content_container:
-        st.button(
-            label="Load Data",
-            help="Load instrument tracking data for selected date range and filters.",
-            on_click=manual_load_data,
-            key="load_data_btn",
-        )
+    # Check for load errors and display them
+    if "load_error" in st.session_state:
+        main_content_placeholder = st.session_state.get("main_content_placeholder")
+        if main_content_placeholder:
+            with main_content_placeholder.container():
+                st.error(f"Error loading data: {st.session_state['load_error']}")
+        del st.session_state["load_error"]
+
+    # Show Load Data button only when there's no data loaded
+    data = st.session_state.get("data")
+    if data is None or data.empty:
+        with main_content_container:
+            st.button(
+                label="Load Data",
+                help="Load instrument tracking data for selected date range and filters.",
+                on_click=manual_load_data,
+                key="load_data_btn",
+            )
+    else:
+        # Data is loaded, display it
+        val_changed()
 
 
 def get_selected_date_range_days():
@@ -631,11 +655,9 @@ def manual_load_data():
     """Manual data loading for when auto-load is disabled."""
     min_date = st.session_state["date"][0].strftime("%Y-%m-%d")
     max_date = st.session_state["date"][1].strftime("%Y-%m-%d")
-    show_loading_message("initial", get_selected_date_range_days())
     try:
         init_data(min_date, max_date)
+        st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
     except Exception as e:
-        st.error(f"Error loading data: {e}")
-        return
-    st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
-    val_changed()
+        # Store error in session state to display after rerun
+        st.session_state["load_error"] = str(e)
