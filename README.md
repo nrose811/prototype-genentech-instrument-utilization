@@ -2,13 +2,15 @@
 
 ## Version <!-- omit in toc -->
 
-v0.2.1
+v0.3.0
 
 ## Table of Contents <!-- omit in toc -->
 
 - [Summary](#summary)
 - [Limitations](#limitations)
 - [Changelog](#changelog)
+  - [v0.3.0](#v020)
+  - [v0.2.0](#v021)
   - [v0.2.0](#v020)
   - [v0.1.0](#v010)
 
@@ -23,6 +25,10 @@ Please see the [getting started guide](https://tetrascience.zendesk.com/hc/en-us
 - The app is not optimized for performance. The performance will depend on the number of data being queried.
 
 ## Changelog
+
+### v0.3.0
+
+- The app does not load an initial file count plot, but waits for the user to select and apply a filter condition (e.g. date range) before showing any data.
 
 ### v0.2.1
 

@@ -232,8 +232,8 @@ def requery_data(trigger_type: str = "filter") -> None:
             identifier=identifier,
         )
 
-        # Update dropdown options data when date range changes
-        if trigger_type == "date":
+        # Update dropdown options data when date range changes or on first load
+        if trigger_type == "date" or "dropdown_options_data" not in st.session_state:
             st.session_state["dropdown_options_data"] = st.session_state["data"].copy()
 
         # Update the display with new data
@@ -496,8 +496,23 @@ def main() -> None:
         )
         st.session_state["data"] = pd.DataFrame()
         st.session_state["dropdown_options_data"] = pd.DataFrame()
-        # No loading message needed during initialization
 
+        main_content_placeholder = st.session_state.get("main_content_placeholder")
+        if main_content_placeholder:
+            with main_content_placeholder.container():
+                st.info(
+                    """
+👋 **Welcome to the Instrument Tracking App!**
+
+To get started, please select one or more filter conditions from the sidebar:
+- **Date Range**: Choose the time period you want to analyze
+- **Source Type**: Filter by data source
+- **File Category**: Filter by file type
+- **Instrument filters**: Filter by type, model, name, serial number, or identifier
+
+Once you've selected your filters, the app will load and display the relevant data.
+                """.strip()
+                )
     dropdown_data = st.session_state.get("dropdown_options_data")
 
     # Always show Load Data button by default
