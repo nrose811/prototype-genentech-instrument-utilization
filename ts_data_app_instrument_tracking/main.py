@@ -496,7 +496,7 @@ def main() -> None:
         )
         st.session_state["data"] = pd.DataFrame()
         st.session_state["dropdown_options_data"] = pd.DataFrame()
-        
+
         main_content_placeholder = st.session_state.get("main_content_placeholder")
         if main_content_placeholder:
             with main_content_placeholder.container():
