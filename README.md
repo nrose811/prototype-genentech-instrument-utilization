@@ -30,6 +30,21 @@ Please see the [getting started guide](https://tetrascience.zendesk.com/hc/en-us
 
 - The app does not load an initial file count plot, but waits for the user to select and apply a filter condition (e.g. date range) before showing any data.
 
+#### Known issue in v0.3.0
+
+There is a known issue in v0.3.0 that can cause the Instrument Tracking UI to fail to render and show a blank
+screen. This error occurs when changing the date range filter before taking any other actions in the UI. To
+resolve this issue you can refresh the page and the filter will then work. This issue only occurs once when
+application first starts, so we recommend taking the following steps when installing v0.3.0 of the Instrument
+Tracking app:
+
+1. Install the app
+2. Load the app UI
+3. Refresh the page
+4. Change the date range filter
+
+If this is done after installing the app, no other users will experience this issue.
+
 ### v0.2.1
 
 - Adds support for instrument_identifier as a label for instrument identification, similar to the existing instrument_serial_number and instrument_name options
