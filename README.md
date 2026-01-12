@@ -20,6 +20,16 @@ A data app to visualize the number of unique instruments and the number of files
 
 Please see the [getting started guide](https://tetrascience.zendesk.com/hc/en-us/articles/37592806640781-Tetra-Instrument-Tracking-App-Setup-Guide) on the TetraConnect Hub.
 
+## Local Development
+
+For local development without AWS credentials, the app supports a **Development Mode** that uses mock data:
+
+1. Copy `.env.example` to `.env`
+2. Ensure `DEVELOPMENT_MODE=true` is set
+3. Run `poetry install` and `poetry run poe start`
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed setup instructions.
+
 ## Limitations
 
 - The app is not optimized for performance. The performance will depend on the number of data being queried.

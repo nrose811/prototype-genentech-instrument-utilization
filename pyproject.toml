@@ -7,10 +7,14 @@ authors = ["TetraScience"]
 [[tool.poetry.source]]
 name = "ts_pypi_virtual"
 url = "https://tetrascience.jfrog.io/artifactory/api/pypi/ts-pypi-virtual/simple"
+priority = "supplemental"
+
+[[tool.poetry.source]]
+name = "PyPI"
 priority = "primary"
 
 [tool.poetry.dependencies]
-python = "~3.11"
+python = ">=3.11,<3.15"
 streamlit = "^1.35.0"
 numpy = "^2.0.1"
 pandas = "^2.2.2"

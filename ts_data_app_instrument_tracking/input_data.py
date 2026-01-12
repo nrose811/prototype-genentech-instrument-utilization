@@ -2,12 +2,17 @@ import os
 from importlib.resources import files
 
 import pandas as pd
-import pyathena
 import streamlit as st
-from pyathena.arrow.cursor import ArrowCursor
-from pyathena.connection import Connection
 
-from ts_data_app_instrument_tracking.constants import EMPTY_VALUE
+from ts_data_app_instrument_tracking.constants import DEVELOPMENT_MODE, EMPTY_VALUE
+
+# Only import AWS/Athena dependencies if not in development mode
+if not DEVELOPMENT_MODE:
+    import pyathena
+    from pyathena.arrow.cursor import ArrowCursor
+    from pyathena.connection import Connection
+else:
+    from ts_data_app_instrument_tracking.mock_data import generate_mock_data
 
 # The athena connection is configured through environment variables, with fallbacks to
 # hardcoded values for athena in TDP DEV, org tetra-data-general-2.
@@ -25,7 +30,7 @@ MAX_QUERY_LENGTH = 262144  # Maximum length of the SQL query string
 
 
 @st.cache_resource
-def get_athena_connection() -> Connection[ArrowCursor]:
+def get_athena_connection():
     """
     Returns a connection to Athena.
 
@@ -38,6 +43,11 @@ def get_athena_connection() -> Connection[ArrowCursor]:
     For local connection, make sure you have a valid sso token locally by
     running `aws sso login` in the terminal.
     """
+    if DEVELOPMENT_MODE:
+        raise RuntimeError(
+            "Athena connection not available in development mode. Use mock data instead."
+        )
+
     return pyathena.connect(
         s3_staging_dir=S3_OUTPUT_LOCATION,
         region_name=ATHENA_REGION,
@@ -49,6 +59,11 @@ def get_athena_connection() -> Connection[ArrowCursor]:
 
 def query_athena(query: str, params: dict = {}) -> pd.DataFrame:
     """Query Athena and return the result as a Pandas DataFrame."""
+
+    if DEVELOPMENT_MODE:
+        raise RuntimeError(
+            "Athena queries not available in development mode. Use mock data instead."
+        )
 
     if len(query) > MAX_QUERY_LENGTH:
         raise ValueError("Query length exceeds the maximum allowed limit.")
@@ -73,7 +88,7 @@ def init_data(
     serial_number: str = None,
     identifier: str = None,
 ) -> None:
-    """Query Athena and initialize the returned data into Streamlit
+    """Query Athena (or generate mock data) and initialize the returned data into Streamlit
 
     Args:
         min_date: Optional minimum date string in 'YYYY-MM-DD' format to filter
@@ -88,30 +103,45 @@ def init_data(
         serial_number: Optional serial number filter
         identifier: Optional instrument identifier filter
     """
-    sql_query = (
-        files("ts_data_app_instrument_tracking").joinpath("query.sql").read_text()
-    )
-
-    # Convert EMPTY_VALUE back to empty string for SQL query
+    # Convert EMPTY_VALUE back to empty string for queries/filters
     # This ensures that when users select "__empty__" from dropdowns,
     # it matches the COALESCE(column, '') = '' conditions in the SQL
     def convert_empty_value(value):
         return "" if value == EMPTY_VALUE else value
 
-    # Build parameters dictionary
-    params = {
-        "min_date": min_date,
-        "max_date": max_date,
-        "source_type": convert_empty_value(source_type),
-        "file_category": convert_empty_value(file_category),
-        "instrument_type": convert_empty_value(instrument_type),
-        "instrument_model": convert_empty_value(instrument_model),
-        "instrument_name": convert_empty_value(instrument_name),
-        "serial_number": convert_empty_value(serial_number),
-        "identifier": convert_empty_value(identifier),
-    }
+    if DEVELOPMENT_MODE:
+        # Use mock data in development mode
+        data = generate_mock_data(
+            min_date=min_date,
+            max_date=max_date,
+            source_type=convert_empty_value(source_type),
+            file_category=convert_empty_value(file_category),
+            instrument_type=convert_empty_value(instrument_type),
+            instrument_model=convert_empty_value(instrument_model),
+            instrument_name=convert_empty_value(instrument_name),
+            serial_number=convert_empty_value(serial_number),
+            identifier=convert_empty_value(identifier),
+        )
+    else:
+        # Use real Athena data in production mode
+        sql_query = (
+            files("ts_data_app_instrument_tracking").joinpath("query.sql").read_text()
+        )
 
-    data = query_athena(sql_query, params)
+        # Build parameters dictionary
+        params = {
+            "min_date": min_date,
+            "max_date": max_date,
+            "source_type": convert_empty_value(source_type),
+            "file_category": convert_empty_value(file_category),
+            "instrument_type": convert_empty_value(instrument_type),
+            "instrument_model": convert_empty_value(instrument_model),
+            "instrument_name": convert_empty_value(instrument_name),
+            "serial_number": convert_empty_value(serial_number),
+            "identifier": convert_empty_value(identifier),
+        }
+
+        data = query_athena(sql_query, params)
 
     # Optimize date conversion using vectorized operations
     if not data.empty and "file_created_at" in data.columns:

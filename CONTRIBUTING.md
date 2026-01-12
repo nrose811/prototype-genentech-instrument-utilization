@@ -13,17 +13,32 @@
 
 ## Getting started
 
-### Set up your AWS credentials locally
+### Option 1: Development Mode (Recommended for Local Development)
 
-1. Copy and paste your `ts-developers` account access key in to `~/.aws/credentials` file and use it as the default profile
-2. Make sure your sso login is active by running `aws sso login` and choose
-   `ts-developers` account because the test org is on DEV. See input_data.py for the env and org info.
-
-### Start Streamlit
+Development mode uses mock data instead of connecting to AWS Athena, making it easy to develop and test locally without AWS credentials.
 
 1. Install the project with `poetry install`
-2. Start the app with `poe start` 🚀 (or `poetry run poe start` if you do not have [poethepoet](https://poethepoet.natn.io/index.html) installed)
+2. Create a `.env` file from the example:
+   ```bash
+   cp .env.example .env
+   ```
+3. Make sure `DEVELOPMENT_MODE=true` is set in your `.env` file (this is the default)
+4. Start the app with `poe start` 🚀 (or `poetry run poe start` if you do not have [poethepoet](https://poethepoet.natn.io/index.html) installed)
    - See other tasks configured for the project with `poe -h`
+
+The app will now use mock instrument tracking data. You'll see a warning banner at the top indicating development mode is active.
+
+### Option 2: Production Mode (AWS Athena)
+
+To test with real data from AWS Athena:
+
+1. Set up your AWS credentials locally:
+   - Copy and paste your `ts-developers` account access key in to `~/.aws/credentials` file and use it as the default profile
+   - Make sure your sso login is active by running `aws sso login` and choose `ts-developers` account because the test org is on DEV. See input_data.py for the env and org info.
+
+2. Set `DEVELOPMENT_MODE=false` in your `.env` file (or remove the variable entirely)
+
+3. Start the app with `poe start` 🚀
 
 ## Formatting files
 
