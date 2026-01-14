@@ -1,7 +1,7 @@
 {
-  "name": "Instrument Tracking",
+  "name": "Instrument Tracking (DEMO)",
   "description": "A data app to visualize the number of unique instruments and the number of files uploaded in a given time period.",
-  "namespace": "common",
+  "namespace": "private-demo-dev",
   "slug": "instrument-tracking",
   "version": "v0.3.0",
   "icon": "images/icon.png",

@@ -69,6 +69,20 @@ cmd = "docker run --rm -p 0.0.0.0:${port}:80 ts-data-app-instrument-tracking"
   help = "The port on which to expose the data app"
   default = "8000"
 
+[tool.poe.tasks.build-for-publish]
+help = "Build the docker image and export to image.tar for publishing"
+shell = """
+  docker build . -t private-demo-dev/instrument-tracking:v0.3.0 \
+  --build-arg DEPLOYMENT_ENVIRONMENT=local \
+  --build-arg TS_PYPI_VIRTUAL_USER=$TS_PYPI_VIRTUAL_USER \
+  --secret id=TS_PYPI_VIRTUAL_TOKEN,env=TS_PYPI_VIRTUAL_TOKEN \
+  --build-arg TS_NPM_VIRTUAL_REGISTRY=$TS_NPM_VIRTUAL_REGISTRY \
+  --secret id=TS_NPM_VIRTUAL_AUTH,env=TS_NPM_VIRTUAL_AUTH && \
+  docker save private-demo-dev/instrument-tracking:v0.3.0 -o image.tar
+  """
+deps = ["_check_env_file_exists"]
+envfile = ".env"
+
 [tool.isort]
 profile = "black"
 

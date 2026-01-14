@@ -533,3 +533,12 @@ pip-selfcheck.json
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/vim,emacs,macos,python,virtualenv,pycharm+all,visualstudiocode,node
+
+# TetraScience auth files (contain sensitive tokens)
+auth.json
+ts-sdk-cfg.json
+.ts_npm_auth
+.ts_pypi_token
+
+# Docker build artifacts
+image.tar
