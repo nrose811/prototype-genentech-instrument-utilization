@@ -1,5 +1,5 @@
 import base64
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import altair as alt
@@ -338,29 +338,45 @@ def generate_utilization_insights(
 
     # Calculate basic statistics
     total_files = len(data)
-    date_range_days = (data["file_created_at"].max() - data["file_created_at"].min()).days + 1
+    date_range_days = (
+        data["file_created_at"].max() - data["file_created_at"].min()
+    ).days + 1
     avg_files_per_day = total_files / max(date_range_days, 1)
 
     # Insight 1: Overall activity level
     if selected_instrument == "All Instruments" or selected_instrument is None:
         unique_instruments = data[INST_IDENTIFIER_LABEL].nunique()
         if avg_files_per_day > 10:
-            insights.append(f"🔥 **High Activity**: Averaging {avg_files_per_day:.1f} files/day across {unique_instruments} instruments")
+            insights.append(
+                f"🔥 **High Activity**: Averaging {avg_files_per_day:.1f} files/day across {unique_instruments} instruments"
+            )
         elif avg_files_per_day < 2:
-            insights.append(f"📉 **Low Activity**: Only {avg_files_per_day:.1f} files/day on average across {unique_instruments} instruments")
+            insights.append(
+                f"📉 **Low Activity**: Only {avg_files_per_day:.1f} files/day on average across {unique_instruments} instruments"
+            )
     else:
         if avg_files_per_day > 5:
-            insights.append(f"🔥 **High Activity**: This instrument averages {avg_files_per_day:.1f} files/day")
+            insights.append(
+                f"🔥 **High Activity**: This instrument averages {avg_files_per_day:.1f} files/day"
+            )
         elif avg_files_per_day < 0.5:
-            insights.append(f"⚠️ **Low Utilization**: Only {avg_files_per_day:.1f} files/day - instrument may be underutilized")
+            insights.append(
+                f"⚠️ **Low Utilization**: Only {avg_files_per_day:.1f} files/day - instrument may be underutilized"
+            )
 
     # Insight 2: Detect days with zero activity
     if len(date_and_file_count_df) > 0:
-        zero_activity_days = len(date_and_file_count_df[date_and_file_count_df["Number of Files Uploaded"] == 0])
+        zero_activity_days = len(
+            date_and_file_count_df[
+                date_and_file_count_df["Number of Files Uploaded"] == 0
+            ]
+        )
         if zero_activity_days > 0:
             zero_pct = (zero_activity_days / len(date_and_file_count_df)) * 100
             if zero_pct > 30:
-                insights.append(f"⚠️ **Idle Days**: {zero_activity_days} days ({zero_pct:.0f}%) with no file uploads")
+                insights.append(
+                    f"⚠️ **Idle Days**: {zero_activity_days} days ({zero_pct:.0f}%) with no file uploads"
+                )
 
     # Insight 3: Detect spikes (days with unusually high activity)
     if len(date_and_file_count_df) > 3:
@@ -371,33 +387,49 @@ def generate_utilization_insights(
         if std_count > 0:
             spikes = date_and_file_count_df[file_counts > mean_count + 2 * std_count]
             if len(spikes) > 0:
-                max_spike_date = spikes.loc[spikes["Number of Files Uploaded"].idxmax(), "Date"]
+                max_spike_date = spikes.loc[
+                    spikes["Number of Files Uploaded"].idxmax(), "Date"
+                ]
                 max_spike_count = spikes["Number of Files Uploaded"].max()
-                insights.append(f"📈 **Activity Spike**: {int(max_spike_count)} files on {max_spike_date} (significantly above average)")
+                insights.append(
+                    f"📈 **Activity Spike**: {int(max_spike_count)} files on {max_spike_date} (significantly above average)"
+                )
 
     # Insight 4: Trend detection (increasing or decreasing over time)
     if len(date_and_file_count_df) > 7:
         # Split data into first half and second half
         mid_point = len(date_and_file_count_df) // 2
-        first_half_avg = date_and_file_count_df.iloc[:mid_point]["Number of Files Uploaded"].mean()
-        second_half_avg = date_and_file_count_df.iloc[mid_point:]["Number of Files Uploaded"].mean()
+        first_half_avg = date_and_file_count_df.iloc[:mid_point][
+            "Number of Files Uploaded"
+        ].mean()
+        second_half_avg = date_and_file_count_df.iloc[mid_point:][
+            "Number of Files Uploaded"
+        ].mean()
 
         if second_half_avg > first_half_avg * 1.5:
             pct_increase = ((second_half_avg - first_half_avg) / first_half_avg) * 100
-            insights.append(f"📊 **Increasing Trend**: Activity increased {pct_increase:.0f}% in recent period")
+            insights.append(
+                f"📊 **Increasing Trend**: Activity increased {pct_increase:.0f}% in recent period"
+            )
         elif second_half_avg < first_half_avg * 0.5:
             pct_decrease = ((first_half_avg - second_half_avg) / first_half_avg) * 100
-            insights.append(f"📊 **Decreasing Trend**: Activity decreased {pct_decrease:.0f}% in recent period")
+            insights.append(
+                f"📊 **Decreasing Trend**: Activity decreased {pct_decrease:.0f}% in recent period"
+            )
 
     # Insight 5: Most active instrument type (only for "All Instruments" view)
-    if (selected_instrument == "All Instruments" or selected_instrument is None) and INST_TYPE_LABEL in data.columns:
+    if (
+        selected_instrument == "All Instruments" or selected_instrument is None
+    ) and INST_TYPE_LABEL in data.columns:
         type_counts = data.groupby(INST_TYPE_LABEL).size().sort_values(ascending=False)
         if len(type_counts) > 0:
             top_type = type_counts.index[0]
             top_count = type_counts.iloc[0]
             top_pct = (top_count / total_files) * 100
             if top_pct > 40:
-                insights.append(f"🎯 **Dominant Type**: {top_type} accounts for {top_pct:.0f}% of all files ({top_count} files)")
+                insights.append(
+                    f"🎯 **Dominant Type**: {top_type} accounts for {top_pct:.0f}% of all files ({top_count} files)"
+                )
 
     # Insight 6: Source type distribution
     if "source_type" in data.columns:
@@ -406,11 +438,15 @@ def generate_utilization_insights(
             top_source = source_counts.index[0]
             top_source_pct = (source_counts.iloc[0] / total_files) * 100
             if top_source_pct > 70:
-                insights.append(f"📁 **Primary Source**: {top_source_pct:.0f}% of files from {top_source}")
+                insights.append(
+                    f"📁 **Primary Source**: {top_source_pct:.0f}% of files from {top_source}"
+                )
 
     # If no insights were generated, add a default message
     if len(insights) == 0:
-        insights.append("✅ **Steady Activity**: No significant anomalies or trends detected")
+        insights.append(
+            "✅ **Steady Activity**: No significant anomalies or trends detected"
+        )
 
     return insights
 
@@ -453,7 +489,9 @@ def build_and_display_chart_and_text_info(
 
             # If no instruments selected, show a message
             if not selected_instruments_list:
-                st.warning("⚠️ Please select at least one instrument to display in the chart.")
+                st.warning(
+                    "⚠️ Please select at least one instrument to display in the chart."
+                )
                 return
 
             # Build chart for individual instruments
@@ -520,10 +558,7 @@ def _build_aggregate_chart(
             alt.Chart(months_val)
             .mark_bar()
             .encode(
-                alt.X(
-                    "Month",
-                    title="Month"
-                ),
+                alt.X("Month", title="Month"),
                 alt.Y(
                     "Number of Files Uploaded",
                     axis=(
@@ -545,7 +580,7 @@ def _build_aggregate_chart(
                 alt.X(
                     "Date",
                     axis=alt.Axis(format="%Y-%m-%d", tickCount=date_range.days),
-                    title="Date"
+                    title="Date",
                 ),
                 alt.Y(
                     "Number of Files Uploaded",
@@ -566,7 +601,7 @@ def _build_aggregate_chart(
     dataframe_in_target_range = data
 
     if maximum_num_files > 0:
-        st.altair_chart(altair_chart, width='stretch')
+        st.altair_chart(altair_chart, width="stretch")
 
     # Add Utilization Insights section directly under the chart
     st.subheader("💡 Utilization Insights")
@@ -673,7 +708,9 @@ def _build_individual_instruments_chart(
         # Ensure file_created_at is datetime
         filtered_data = filtered_data.copy()
         if not pd.api.types.is_datetime64_any_dtype(filtered_data["file_created_at"]):
-            filtered_data["file_created_at"] = pd.to_datetime(filtered_data["file_created_at"])
+            filtered_data["file_created_at"] = pd.to_datetime(
+                filtered_data["file_created_at"]
+            )
 
         # Create Month column
         filtered_data["Month"] = filtered_data["file_created_at"].dt.strftime("%Y/%m")
@@ -695,28 +732,34 @@ def _build_individual_instruments_chart(
                 color=alt.Color(
                     f"{INST_IDENTIFIER_LABEL}:N",
                     title="Instrument",
-                    legend=alt.Legend(orient="right")
+                    legend=alt.Legend(orient="right"),
                 ),
                 tooltip=[
                     alt.Tooltip("Month:N", title="Month"),
                     alt.Tooltip(f"{INST_IDENTIFIER_LABEL}:N", title="Instrument"),
                     alt.Tooltip("Number of Files Uploaded:Q", title="Files"),
-                ]
+                ],
             )
             .properties(
                 title="Files Uploaded Over Time by Instrument (Monthly - Stacked)",
-                height=400
+                height=400,
             )
         )
     else:
         # Daily view - create multi-line chart
         # Ensure file_created_at is datetime type
         filtered_data_copy = filtered_data.copy()
-        if not pd.api.types.is_datetime64_any_dtype(filtered_data_copy["file_created_at"]):
-            filtered_data_copy["file_created_at"] = pd.to_datetime(filtered_data_copy["file_created_at"])
+        if not pd.api.types.is_datetime64_any_dtype(
+            filtered_data_copy["file_created_at"]
+        ):
+            filtered_data_copy["file_created_at"] = pd.to_datetime(
+                filtered_data_copy["file_created_at"]
+            )
 
         # Normalize to date only (remove time component) for consistent grouping
-        filtered_data_copy["file_created_at"] = filtered_data_copy["file_created_at"].dt.normalize()
+        filtered_data_copy["file_created_at"] = filtered_data_copy[
+            "file_created_at"
+        ].dt.normalize()
 
         # Group by date and instrument
         daily_data = (
@@ -729,18 +772,18 @@ def _build_individual_instruments_chart(
         # Normalize min_date and max_date to ensure they're datetime64[ns]
         min_date_normalized = pd.to_datetime(min_date).normalize()
         max_date_normalized = pd.to_datetime(max_date).normalize()
-        date_range = pd.date_range(start=min_date_normalized, end=max_date_normalized, freq='D')
+        date_range = pd.date_range(
+            start=min_date_normalized, end=max_date_normalized, freq="D"
+        )
 
         all_combinations = pd.MultiIndex.from_product(
             [date_range, selected_instruments],
-            names=["file_created_at", INST_IDENTIFIER_LABEL]
+            names=["file_created_at", INST_IDENTIFIER_LABEL],
         ).to_frame(index=False)
 
         # Merge with actual data and fill missing values with 0
         daily_data = all_combinations.merge(
-            daily_data,
-            on=["file_created_at", INST_IDENTIFIER_LABEL],
-            how="left"
+            daily_data, on=["file_created_at", INST_IDENTIFIER_LABEL], how="left"
         ).fillna(0)
 
         # Create multi-line chart
@@ -752,28 +795,29 @@ def _build_individual_instruments_chart(
                 x=alt.X(
                     "file_created_at:T",
                     title="Date",
-                    axis=alt.Axis(format="%Y-%m-%d", tickCount=min(date_range_days, 20))
+                    axis=alt.Axis(
+                        format="%Y-%m-%d", tickCount=min(date_range_days, 20)
+                    ),
                 ),
                 y=alt.Y("Number of Files Uploaded:Q", title="Number of Files Uploaded"),
                 color=alt.Color(
                     f"{INST_IDENTIFIER_LABEL}:N",
                     title="Instrument",
-                    legend=alt.Legend(orient="right")
+                    legend=alt.Legend(orient="right"),
                 ),
                 tooltip=[
                     alt.Tooltip("file_created_at:T", title="Date", format="%Y-%m-%d"),
                     alt.Tooltip(f"{INST_IDENTIFIER_LABEL}:N", title="Instrument"),
                     alt.Tooltip("Number of Files Uploaded:Q", title="Files"),
-                ]
+                ],
             )
             .properties(
-                title="Files Uploaded Over Time by Instrument (Daily)",
-                height=400
+                title="Files Uploaded Over Time by Instrument (Daily)", height=400
             )
         )
 
     # Display the chart
-    st.altair_chart(chart, width='stretch')
+    st.altair_chart(chart, width="stretch")
 
     # Add Utilization Insights section directly under the chart
     st.subheader("💡 Utilization Insights")
@@ -790,7 +834,9 @@ def _build_individual_instruments_chart(
     # Add average files per instrument
     if num_instruments > 0:
         avg_files_per_instrument = total_files / num_instruments
-        insights_parts.append(f"**Average Files per Instrument:** {avg_files_per_instrument:.1f}")
+        insights_parts.append(
+            f"**Average Files per Instrument:** {avg_files_per_instrument:.1f}"
+        )
 
     # Find most active instrument
     instrument_breakdown = (
@@ -815,7 +861,7 @@ def _build_individual_instruments_chart(
 
     # Show breakdown by instrument (already calculated above)
     st.subheader("📊 Files by Instrument")
-    st.dataframe(instrument_breakdown, width='stretch')
+    st.dataframe(instrument_breakdown, width="stretch")
 
     # Show recent files table
     st.subheader("📋 Recent Files")
@@ -864,7 +910,8 @@ def _build_heatmap_chart(
 
     # Filter data by date range
     filtered_data = data_copy[
-        (data_copy["file_created_at"] >= min_datetime) & (data_copy["file_created_at"] <= max_datetime)
+        (data_copy["file_created_at"] >= min_datetime)
+        & (data_copy["file_created_at"] <= max_datetime)
     ].copy()
 
     if filtered_data.empty:
@@ -894,7 +941,9 @@ def _build_heatmap_chart(
             y=alt.Y(
                 f"{INST_IDENTIFIER_LABEL}:N",
                 title="Instrument",
-                sort=alt.EncodingSortField(field="File Count", op="sum", order="descending"),
+                sort=alt.EncodingSortField(
+                    field="File Count", op="sum", order="descending"
+                ),
             ),
             color=alt.Color(
                 "File Count:Q",
@@ -944,7 +993,9 @@ def _build_heatmap_chart(
         )
 
     # Find most active instrument
-    instrument_totals = heatmap_data.groupby(INST_IDENTIFIER_LABEL)["File Count"].sum().reset_index()
+    instrument_totals = (
+        heatmap_data.groupby(INST_IDENTIFIER_LABEL)["File Count"].sum().reset_index()
+    )
     if not instrument_totals.empty:
         most_active = instrument_totals.loc[instrument_totals["File Count"].idxmax()]
         most_active_pct = (most_active["File Count"] / total_files) * 100
@@ -963,7 +1014,12 @@ def _build_heatmap_chart(
         .agg(["sum", "mean", "max"])
         .reset_index()
     )
-    summary_table.columns = [INST_IDENTIFIER_LABEL, "Total Files", "Avg Files/Week", "Max Files/Week"]
+    summary_table.columns = [
+        INST_IDENTIFIER_LABEL,
+        "Total Files",
+        "Avg Files/Week",
+        "Max Files/Week",
+    ]
     summary_table = summary_table.sort_values("Total Files", ascending=False)
     summary_table["Avg Files/Week"] = summary_table["Avg Files/Week"].round(1)
     st.dataframe(summary_table, use_container_width=True)
@@ -976,7 +1032,9 @@ def _display_alert_creation_modal() -> None:
     This is a prototype feature for TetraScience Alert Management.
     """
     st.markdown("### Configure Instrument Ingestion Alert")
-    st.caption("⚠️ **Prototype Feature**: This alert configuration is for demonstration purposes only.")
+    st.caption(
+        "⚠️ **Prototype Feature**: This alert configuration is for demonstration purposes only."
+    )
 
     # Get available instruments from loaded data
     data = st.session_state.get("data")
@@ -1133,6 +1191,7 @@ def _display_alert_creation_modal() -> None:
 
                 # Close modal after a delay
                 import time
+
                 time.sleep(2)
                 st.session_state["show_alert_modal"] = False
                 st.rerun()
@@ -1344,10 +1403,17 @@ Once you've selected your filters, the app will load and display the relevant da
             )
 
         # Show multi-select only when individual view is enabled and not heatmap
-        if chart_view_mode and st.session_state.get("chart_type", "Line/Bar Chart") != "Heatmap":
+        if (
+            chart_view_mode
+            and st.session_state.get("chart_type", "Line/Bar Chart") != "Heatmap"
+        ):
             # Get available instruments from loaded data
             data = st.session_state.get("data")
-            if data is not None and not data.empty and INST_IDENTIFIER_LABEL in data.columns:
+            if (
+                data is not None
+                and not data.empty
+                and INST_IDENTIFIER_LABEL in data.columns
+            ):
                 available_instruments = sorted(
                     data[INST_IDENTIFIER_LABEL].dropna().unique().tolist()
                 )
@@ -1355,11 +1421,15 @@ Once you've selected your filters, the app will load and display the relevant da
                 # Add select all / unselect all buttons
                 col1, col2 = st.columns(2)
                 with col1:
-                    if st.button("Select All", key="select_all_instruments", width='stretch'):
+                    if st.button(
+                        "Select All", key="select_all_instruments", width="stretch"
+                    ):
                         st.session_state["selected_instruments"] = available_instruments
                         st.rerun()
                 with col2:
-                    if st.button("Unselect All", key="unselect_all_instruments", width='stretch'):
+                    if st.button(
+                        "Unselect All", key="unselect_all_instruments", width="stretch"
+                    ):
                         st.session_state["selected_instruments"] = []
                         st.rerun()
 
@@ -1371,7 +1441,9 @@ Once you've selected your filters, the app will load and display the relevant da
                 selected_instruments = st.multiselect(
                     label="Select Instruments to Display",
                     options=available_instruments,
-                    default=st.session_state.get("selected_instruments", available_instruments),
+                    default=st.session_state.get(
+                        "selected_instruments", available_instruments
+                    ),
                     key="instruments_multiselect",
                     help="Choose which instruments to show in the chart",
                 )
@@ -1384,7 +1456,12 @@ Once you've selected your filters, the app will load and display the relevant da
         st.subheader("⚠️ Alert Management")
         st.caption("Prototype: Configure alerts for instrument ingestion trends")
 
-        if st.button("➕ Create New Alert", use_container_width=True, type="primary", key="create_alert_button"):
+        if st.button(
+            "➕ Create New Alert",
+            use_container_width=True,
+            type="primary",
+            key="create_alert_button",
+        ):
             st.session_state["show_alert_modal"] = True
             st.rerun()
 

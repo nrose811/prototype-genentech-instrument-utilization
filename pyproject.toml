@@ -20,6 +20,8 @@ numpy = "^2.0.1"
 pandas = "^2.2.2"
 pyathena = "^3.9.0"
 pytest-mock = "^3.14.0"
+dotenv = "^0.9.9"
+datetime = "^6.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=6.0"
@@ -27,6 +29,7 @@ pytest-cov = ">=3.0"
 watchdog = "^4.0.1"
 poethepoet = "^0.26.1"
 coverage = "^7.9.2"
+dotenv = "^0.9.9"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
@@ -62,7 +65,7 @@ envfile = ".env"
 
 [tool.poe.tasks.docker-start]
 help = "Start the streamlit app in a docker container"
-cmd = "docker run --rm -p 0.0.0.0:${port}:80 ts-data-app-instrument-tracking"
+cmd = "docker run --rm --platform linux/amd64 -p 0.0.0.0:${port}:80 ts-data-app-instrument-tracking"
 
   [tool.poe.tasks.docker-start.args.port]
   options = ["-p", "--port"]
@@ -72,13 +75,14 @@ cmd = "docker run --rm -p 0.0.0.0:${port}:80 ts-data-app-instrument-tracking"
 [tool.poe.tasks.build-for-publish]
 help = "Build the docker image and export to image.tar for publishing"
 shell = """
-  docker build . -t private-demo-dev/instrument-tracking:v0.3.0 \
-  --build-arg DEPLOYMENT_ENVIRONMENT=local \
+  docker build . -t private-demo-dev/instrument-tracking:latest \
+  --platform linux/amd64 \
+  --build-arg DEPLOYMENT_ENVIRONMENT=production \
   --build-arg TS_PYPI_VIRTUAL_USER=$TS_PYPI_VIRTUAL_USER \
   --secret id=TS_PYPI_VIRTUAL_TOKEN,env=TS_PYPI_VIRTUAL_TOKEN \
   --build-arg TS_NPM_VIRTUAL_REGISTRY=$TS_NPM_VIRTUAL_REGISTRY \
   --secret id=TS_NPM_VIRTUAL_AUTH,env=TS_NPM_VIRTUAL_AUTH && \
-  docker save private-demo-dev/instrument-tracking:v0.3.0 -o image.tar
+  docker save private-demo-dev/instrument-tracking:latest -o image.tar
   """
 deps = ["_check_env_file_exists"]
 envfile = ".env"

@@ -1,9 +1,9 @@
 {
-  "name": "Instrument Tracking (DEMO)",
+  "name": "Instrument Tracking DEMO",
   "description": "A data app to visualize the number of unique instruments and the number of files uploaded in a given time period.",
   "namespace": "private-demo-dev",
-  "slug": "instrument-tracking",
-  "version": "v0.3.0",
+  "slug": "instr-tracking-demo",
+  "version": "v0.3.3",
   "icon": "images/icon.png",
   "type": "connector",
   "labels": [
@@ -20,47 +20,6 @@
     "cpu": 512,
     "memory": 1024,
     "storage": true
-  },
-  "errors": [
-    {
-      "code": "100",
-      "message": "Unhandled error occurred"
-    }
-  ],
-  "ui": {
-    "components": [
-      {
-        "type": "generated",
-        "trigger": "configuration",
-        "config": [
-          {
-            "slug": "username",
-            "name": "Username",
-            "description": "Username demo",
-            "type": "string",
-            "required": true,
-            "display": {
-              "type": "input"
-            }
-          },
-          {
-            "slug": "password",
-            "name": "Password",
-            "description": "Password demo",
-            "type": "secret",
-            "required": true
-          },
-          {
-            "slug": "pollingInterval",
-            "name": "Polling Interval",
-            "description": "Polling interval (in seconds)",
-            "type": "number",
-            "required": true,
-            "default": 300
-          }
-        ]
-      }
-    ]
   },
   "catalog_keys": ["any"]
 }
