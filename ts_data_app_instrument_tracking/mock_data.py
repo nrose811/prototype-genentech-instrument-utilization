@@ -167,7 +167,7 @@ def generate_mock_data(
     instrument_name: Optional[str] = None,
     serial_number: Optional[str] = None,
     identifier: Optional[str] = None,
-    num_records: int = 500,
+    num_records: int = 15000,
 ) -> pd.DataFrame:
     """
     Generate mock instrument tracking data.
@@ -199,50 +199,75 @@ def generate_mock_data(
         end_date = datetime.now()
 
     # Generate random data using fixed instruments
+    # For a high-throughput pharma lab, we want realistic file counts
+    # Distribute files across instruments with varying activity levels
     records = []
     date_range = (end_date - start_date).days
 
-    for i in range(num_records):
-        # Random date within range
-        random_days = random.randint(0, max(1, date_range))
-        file_date = start_date + timedelta(days=random_days)
+    # Define activity levels for different instrument types (files per day range)
+    activity_levels = {
+        "Bioreactor": (50, 150),  # High activity - continuous monitoring
+        "Plate Reader": (80, 200),  # Very high activity - multiple assays
+        "Cell Counter": (40, 100),  # High activity - frequent cell counts
+        "Spectrophotometer": (60, 120),  # High activity - QC measurements
+        "HPLC": (100, 250),  # Very high activity - analytical testing
+        "Mass Spectrometer": (80, 180),  # High activity - proteomics/metabolomics
+        "PCR Machine": (50, 120),  # High activity - molecular biology
+        "Centrifuge": (30, 80),  # Moderate activity - sample prep
+    }
 
-        # Select a random instrument from our fixed set
-        instrument = random.choice(MOCK_INSTRUMENTS)
-        inst_type = instrument["type"]
-        inst_model = instrument["model"]
-        inst_name = instrument["name"]
-        inst_serial = instrument["serial"]
-        inst_identifier = instrument["identifier"]
+    # Generate files for each day in the range
+    for day_offset in range(max(1, date_range + 1)):
+        file_date = start_date + timedelta(days=day_offset)
 
-        # Generate file info
-        src_type = random.choice(SOURCE_TYPES)
-        file_cat = random.choice(FILE_CATEGORIES)
-        file_id = f"file-{i:06d}-{random.randint(1000, 9999)}"
-        file_path = f"/data/{inst_type.lower()}/{file_date.strftime('%Y/%m/%d')}/{file_id}.csv"
+        # For each instrument, generate a realistic number of files for this day
+        for instrument in MOCK_INSTRUMENTS:
+            inst_type = instrument["type"]
+            inst_model = instrument["model"]
+            inst_name = instrument["name"]
+            inst_serial = instrument["serial"]
+            inst_identifier = instrument["identifier"]
 
-        record = {
-            "file_id": file_id,
-            "file_path": file_path,
-            "source_type": src_type,
-            "file_category": file_cat,
-            "file_created_at": file_date,
-            "record_created_at": file_date + timedelta(hours=random.randint(0, 24)),
-            "instrument_type": inst_type,
-            "instrument_model": inst_model,
-            "instrument_name": inst_name,
-            "instrument_serial_number": inst_serial,
-            "instrument_identifier": inst_identifier,
-        }
+            # Get activity level for this instrument type
+            min_files, max_files = activity_levels.get(inst_type, (20, 60))
 
-        # Add some empty values randomly (5% chance for name, 2% for serial)
-        # This simulates real-world data quality issues
-        if random.random() < 0.05:
-            record["instrument_name"] = ""
-        if random.random() < 0.02:
-            record["instrument_serial_number"] = ""
+            # Generate a random number of files for this instrument on this day
+            # Add some variability - 20% chance of low activity day
+            if random.random() < 0.2:
+                num_files_today = random.randint(min_files // 3, min_files)
+            else:
+                num_files_today = random.randint(min_files, max_files)
 
-        records.append(record)
+            # Generate individual file records
+            for _ in range(num_files_today):
+                # Generate file info
+                src_type = random.choice(SOURCE_TYPES)
+                file_cat = random.choice(FILE_CATEGORIES)
+                file_id = f"file-{len(records):08d}-{random.randint(1000, 9999)}"
+                file_path = f"/data/{inst_type.lower()}/{file_date.strftime('%Y/%m/%d')}/{file_id}.csv"
+
+                record = {
+                    "file_id": file_id,
+                    "file_path": file_path,
+                    "source_type": src_type,
+                    "file_category": file_cat,
+                    "file_created_at": file_date,
+                    "record_created_at": file_date + timedelta(hours=random.randint(0, 24)),
+                    "instrument_type": inst_type,
+                    "instrument_model": inst_model,
+                    "instrument_name": inst_name,
+                    "instrument_serial_number": inst_serial,
+                    "instrument_identifier": inst_identifier,
+                }
+
+                # Add some empty values randomly (5% chance for name, 2% for serial)
+                # This simulates real-world data quality issues
+                if random.random() < 0.05:
+                    record["instrument_name"] = ""
+                if random.random() < 0.02:
+                    record["instrument_serial_number"] = ""
+
+                records.append(record)
 
     # Create DataFrame
     df = pd.DataFrame(records)

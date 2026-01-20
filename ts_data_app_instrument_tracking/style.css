@@ -29,3 +29,24 @@ body * {
   font-size: 15px;
   color: #949494;
 }
+
+/* Hide the keyboard_double text that appears on sidebar hover */
+[data-testid="collapsedControl"] {
+  font-size: 0 !important;
+}
+
+[data-testid="collapsedControl"] svg {
+  font-size: 1rem !important;
+}
+
+button[kind="header"] {
+  font-size: 0 !important;
+}
+
+button[kind="header"] svg {
+  font-size: 1.5rem !important;
+}
+
+section[data-testid="stSidebar"] button span {
+  display: none !important;
+}

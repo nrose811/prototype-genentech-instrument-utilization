@@ -522,14 +522,34 @@ def _build_aggregate_chart(
             .encode(
                 alt.X(
                     "Month",
-                    title="Month"
+                    title="Month",
+                    axis=alt.Axis(
+                        labelFontSize=14,
+                        titleFontSize=16,
+                        titleFontWeight="bold",
+                        labelColor="#000000",
+                        titleColor="#000000"
+                    )
                 ),
                 alt.Y(
                     "Number of Files Uploaded",
                     axis=(
-                        (alt.Axis(tickCount=maximum_num_files))
+                        (alt.Axis(
+                            tickCount=maximum_num_files,
+                            labelFontSize=14,
+                            titleFontSize=16,
+                            titleFontWeight="bold",
+                            labelColor="#000000",
+                            titleColor="#000000"
+                        ))
                         if maximum_num_files <= 10
-                        else alt.Axis()  # Show default y-axis when > 10 files
+                        else alt.Axis(
+                            labelFontSize=14,
+                            titleFontSize=16,
+                            titleFontWeight="bold",
+                            labelColor="#000000",
+                            titleColor="#000000"
+                        )  # Show default y-axis when > 10 files
                         # There is currently a bug in altair that breaks the "tickMinStep" parameter
                         # If that bug is ever fixed, replace this logic with tickMinStep = 1
                     ),
@@ -544,15 +564,36 @@ def _build_aggregate_chart(
             .encode(
                 alt.X(
                     "Date",
-                    axis=alt.Axis(format="%Y-%m-%d", tickCount=date_range.days),
+                    axis=alt.Axis(
+                        format="%Y-%m-%d",
+                        tickCount=date_range.days,
+                        labelFontSize=14,
+                        titleFontSize=16,
+                        titleFontWeight="bold",
+                        labelColor="#000000",
+                        titleColor="#000000"
+                    ),
                     title="Date"
                 ),
                 alt.Y(
                     "Number of Files Uploaded",
                     axis=(
-                        (alt.Axis(tickCount=maximum_num_files))
+                        (alt.Axis(
+                            tickCount=maximum_num_files,
+                            labelFontSize=14,
+                            titleFontSize=16,
+                            titleFontWeight="bold",
+                            labelColor="#000000",
+                            titleColor="#000000"
+                        ))
                         if maximum_num_files <= 10
-                        else alt.Axis()  # Show default y-axis when > 10 files
+                        else alt.Axis(
+                            labelFontSize=14,
+                            titleFontSize=16,
+                            titleFontWeight="bold",
+                            labelColor="#000000",
+                            titleColor="#000000"
+                        )  # Show default y-axis when > 10 files
                         # There is currently a bug in altair that breaks the "tickMinStep" parameter
                         # If that bug is ever fixed, replace this logic with tickMinStep = 1
                     ),
@@ -690,12 +731,36 @@ def _build_individual_instruments_chart(
             alt.Chart(monthly_data)
             .mark_bar()
             .encode(
-                x=alt.X("Month:N", title="Month"),
-                y=alt.Y("Number of Files Uploaded:Q", title="Number of Files Uploaded"),
+                x=alt.X(
+                    "Month:N",
+                    title="Month",
+                    axis=alt.Axis(
+                        labelFontSize=14,
+                        titleFontSize=16,
+                        titleFontWeight="bold",
+                        labelColor="#000000",
+                        titleColor="#000000"
+                    )
+                ),
+                y=alt.Y(
+                    "Number of Files Uploaded:Q",
+                    title="Number of Files Uploaded",
+                    axis=alt.Axis(
+                        labelFontSize=14,
+                        titleFontSize=16,
+                        titleFontWeight="bold",
+                        labelColor="#000000",
+                        titleColor="#000000"
+                    )
+                ),
                 color=alt.Color(
                     f"{INST_IDENTIFIER_LABEL}:N",
                     title="Instrument",
-                    legend=alt.Legend(orient="right")
+                    legend=alt.Legend(
+                        orient="right",
+                        titleFontSize=14,
+                        labelFontSize=12
+                    )
                 ),
                 tooltip=[
                     alt.Tooltip("Month:N", title="Month"),
@@ -752,13 +817,35 @@ def _build_individual_instruments_chart(
                 x=alt.X(
                     "file_created_at:T",
                     title="Date",
-                    axis=alt.Axis(format="%Y-%m-%d", tickCount=min(date_range_days, 20))
+                    axis=alt.Axis(
+                        format="%Y-%m-%d",
+                        tickCount=min(date_range_days, 20),
+                        labelFontSize=14,
+                        titleFontSize=16,
+                        titleFontWeight="bold",
+                        labelColor="#000000",
+                        titleColor="#000000"
+                    )
                 ),
-                y=alt.Y("Number of Files Uploaded:Q", title="Number of Files Uploaded"),
+                y=alt.Y(
+                    "Number of Files Uploaded:Q",
+                    title="Number of Files Uploaded",
+                    axis=alt.Axis(
+                        labelFontSize=14,
+                        titleFontSize=16,
+                        titleFontWeight="bold",
+                        labelColor="#000000",
+                        titleColor="#000000"
+                    )
+                ),
                 color=alt.Color(
                     f"{INST_IDENTIFIER_LABEL}:N",
                     title="Instrument",
-                    legend=alt.Legend(orient="right")
+                    legend=alt.Legend(
+                        orient="right",
+                        titleFontSize=14,
+                        labelFontSize=12
+                    )
                 ),
                 tooltip=[
                     alt.Tooltip("file_created_at:T", title="Date", format="%Y-%m-%d"),
@@ -889,17 +976,35 @@ def _build_heatmap_chart(
             x=alt.X(
                 "week:O",
                 title="Week",
-                axis=alt.Axis(labelAngle=-45),
+                axis=alt.Axis(
+                    labelAngle=-45,
+                    labelFontSize=14,
+                    titleFontSize=16,
+                    titleFontWeight="bold",
+                    labelColor="#000000",
+                    titleColor="#000000"
+                ),
             ),
             y=alt.Y(
                 f"{INST_IDENTIFIER_LABEL}:N",
                 title="Instrument",
                 sort=alt.EncodingSortField(field="File Count", op="sum", order="descending"),
+                axis=alt.Axis(
+                    labelFontSize=14,
+                    titleFontSize=16,
+                    titleFontWeight="bold",
+                    labelColor="#000000",
+                    titleColor="#000000"
+                ),
             ),
             color=alt.Color(
                 "File Count:Q",
                 scale=alt.Scale(scheme="blues"),
-                legend=alt.Legend(title="Files Uploaded"),
+                legend=alt.Legend(
+                    title="Files Uploaded",
+                    titleFontSize=14,
+                    labelFontSize=12
+                ),
             ),
             tooltip=[
                 alt.Tooltip("week:O", title="Week"),
@@ -1176,8 +1281,7 @@ def main() -> None:
         # Show development mode indicator
         if DEVELOPMENT_MODE:
             st.warning(
-                "🔧 **Development Mode Active** - Using mock data instead of live Athena queries. "
-                "Set `DEVELOPMENT_MODE=false` in environment to use real data.",
+                "🔧 Development Prototype",
                 icon="⚠️",
             )
 
